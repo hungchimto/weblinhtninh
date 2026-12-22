@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cơm nhà HUST | Cơm hộp giao tận phòng cho sinh viên</title>
+<meta name="description" content="Cơm hộp nóng cho sinh viên Bách khoa, suất từ 30.000đ, gom 3 suất freeship, giao tận phòng đúng khung giờ.">
+<meta name="theme-color" content="#F97316">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23F97316'/%3E%3Cg fill='%23FFFBF5'%3E%3Crect x='6' y='8' width='11' height='16' rx='3.5'/%3E%3Crect x='19' y='8' width='7' height='7' rx='2.5'/%3E%3Crect x='19' y='17' width='7' height='7' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  // Bảng màu của trang: đổi ở đây là đổi toàn trang
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'] },
+        colors: {
+          cam:  { nhat: '#FFEDD5', DEFAULT: '#F97316', dam: '#EA580C', nut: '#CC4A0B', nhan: '#B23E07' },
+          kem:  '#FFFBF5',
+          muc:  '#1F2937',
+          la:   { nhat: '#E7F0E0', DEFAULT: '#3F6B2F' },
+        },
+      },
+    },
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+  body { font-variant-numeric: tabular-nums; }
+  section[id] { scroll-margin-top: 7rem; }
+  :focus-visible { outline: 3px solid #1F2937; outline-offset: 2px; }
+  .no-bar { scrollbar-width: none; } .no-bar::-webkit-scrollbar { display: none; }
+  .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* Khay cơm: phần đầu trang chính là một chiếc khay nhựa chia ngăn */
+  .khay { --g: clamp(10px, 1.4vw, 18px); display: grid; gap: var(--g); padding: var(--g); background: #F97316;
+          border-radius: clamp(30px, 4vw, 52px); box-shadow: 0 9px 0 #C2410C;
+          grid-template-columns: 1fr 1fr; grid-template-areas: "anh anh" "chu chu" "gio ship"; }
+  .ngan { position: relative; overflow: hidden; border-radius: clamp(20px, 2.8vw, 36px); background: #FFFBF5; }
+  .ngan::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 5px 0 rgba(124, 45, 18, .2); }
+  @media (min-width: 900px) {
+    .khay { grid-template-columns: 1fr 1fr 1.45fr; grid-template-areas: "chu chu anh" "gio ship anh"; }
+  }
+
+  /* Hộp cơm nhỏ dùng để đếm số suất đã gom */
+  .hop { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+  .hop rect { fill: transparent; stroke: #D6C7B5; stroke-width: 2; transition: fill .2s, stroke .2s; }
+  .hop.day rect { fill: #F97316; stroke: #C2410C; } .hop.day { transform: translateY(-3px); }
+
+  /* Lớp phủ (modal món ăn, ngăn kéo giỏ hàng) */
+  .layer { position: fixed; inset: 0; z-index: 50; visibility: hidden; transition: visibility 0s .25s; }
+  .layer.open { visibility: visible; transition-delay: 0s; }
+  .layer > .nen { position: absolute; inset: 0; background: rgba(31, 41, 55, .55); opacity: 0; transition: opacity .2s; }
+  .layer.open > .nen { opacity: 1; }
+  .panel { transition: transform .28s cubic-bezier(.2, .8, .2, 1); } .panel:focus { outline: none; }
+  .drawer > .panel { transform: translateX(100%); } .sheet > .panel { transform: translateY(100%); }
+  .layer.open > .panel { transform: none; }
+
+  /* Ô chọn (lượng cơm, topping, khung giờ, thanh toán) */
+  .chon { display: flex; align-items: center; gap: .5rem; border: 1.5px solid #E7DCCD; border-radius: 14px; background: #fff; cursor: pointer; transition: border-color .15s, background .15s; }
+  .chon:hover { border-color: #F97316; }
+  .chon:has(input:checked) { border-color: #CC4A0B; background: #FFF4E8; box-shadow: inset 0 0 0 1px #CC4A0B; }
+  .chon:has(input:focus-visible) { outline: 3px solid #1F2937; outline-offset: 2px; }
+  .chon input { accent-color: #CC4A0B; width: 1.1rem; height: 1.1rem; }
+  .o-nhap { width: 100%; border: 1.5px solid #E7DCCD; border-radius: 14px; background: #fff; padding: .7rem .9rem; font-size: 1rem; }
+  .o-nhap:focus { outline: none; border-color: #CC4A0B; box-shadow: 0 0 0 3px #FFEDD5; }
+  .o-nhap[aria-invalid=true] { border-color: #DC2626; }
+
+  /* Toast: góc dưới trái trên máy tính, mép trên trên điện thoại, để không che giỏ hàng và nút đặt */
+  #toasts { position: fixed; z-index: 80; left: 1rem; right: 1rem; top: .6rem; display: grid; justify-items: center; pointer-events: none; }
+  @media (min-width: 768px) { #toasts { top: auto; bottom: 1.25rem; left: 1.25rem; right: auto; justify-items: start; } }
+  .toast { display: flex; gap: .6rem; align-items: center; max-width: min(22rem, calc(100vw - 2rem)); padding: .75rem 1rem; border-radius: 14px; background: #fff; color: #1F2937;
+           font-weight: 500; font-size: .925rem; border: 1px solid #E7DCCD; box-shadow: 0 10px 28px -10px rgba(31, 41, 55, .35); animation: vao .25s; }
+  .toast.out { opacity: 0; transition: opacity .25s; }
+  @keyframes vao { from { transform: translateY(-10px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body class="bg-kem text-muc font-sans antialiased">
+
+<a href="#thuc-don" class="sr-only focus:not-sr-only focus:fixed focus:z-[90] focus:top-3 focus:left-3 focus:bg-white focus:px-4 focus:py-2 focus:rounded-xl">Tới thực đơn</a>
+
+<!-- ============ 1. HEADER ============ -->
+<header class="sticky top-0 z-40 bg-kem/95 backdrop-blur border-b border-[#F0E4D4]">
+  <div class="max-w-7xl mx-auto px-4 h-16 flex items-center gap-3">
+    <a href="#dau-trang" class="flex items-center gap-2.5 min-w-0 mr-auto">
+      <svg class="w-10 h-10 shrink-0" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#F97316"/><g fill="#FFFBF5"><rect x="6" y="8" width="11" height="16" rx="3.5"/><rect x="19" y="8" width="7" height="7" rx="2.5"/><rect x="19" y="17" width="7" height="7" rx="2.5"/></g></svg>
+      <span class="min-w-0 leading-tight">
+        <span class="block font-extrabold text-lg tracking-tight truncate" data-shop="brand"></span>
+        <span class="block text-xs text-gray-600 truncate" data-shop="slogan"></span>
+      </span>
+    </a>
+    <p class="hidden md:flex items-center gap-2 text-sm mr-2" aria-live="off">
+      <span data-icon="clock" class="w-4 h-4 text-cam-dam"></span>
+      <span data-clock="label"></span> <strong class="text-base" data-clock="time"></strong>
+    </p>
+    <button data-act="my-orders" class="h-11 px-3 rounded-xl flex items-center gap-2 font-semibold text-sm hover:bg-cam-nhat" aria-label="Đơn của tôi">
+      <span data-icon="receipt-text"></span><span class="hidden lg:inline">Đơn của tôi</span>
+    </button>
+    <button data-act="open-cart" class="relative h-11 px-3.5 rounded-xl bg-cam-nut hover:bg-cam-nhan text-white font-bold flex items-center gap-2" aria-label="Mở giỏ hàng">
+      <span data-icon="shopping-bag"></span>
+      <span class="hidden sm:inline" data-cart="total">0đ</span>
+      <span data-cart="badge" hidden class="absolute -top-1.5 -right-1.5 min-w-[1.4rem] h-[1.4rem] px-1 rounded-full bg-muc text-white text-xs grid place-items-center border-2 border-kem"></span>
+    </button>
+  </div>
+  <!-- Dải đếm ngược trên điện thoại -->
+  <p class="md:hidden bg-cam-nhat text-cam-nhan text-sm text-center py-1.5 font-medium"><span data-clock="label"></span> <strong data-clock="time"></strong></p>
+  <p id="closed-bar" hidden class="bg-muc text-white text-sm text-center py-2 px-4 font-medium">Quán đang tạm ngưng nhận đơn. Bạn vẫn xem được thực đơn và để sẵn món trong giỏ.</p>
+</header>
+
+<main id="dau-trang">
+
+<!-- ============ 2. KHAY CƠM (HERO) ============ -->
+<div class="max-w-7xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6">
+  <div class="khay">
+    <div class="ngan flex flex-col justify-center px-5 py-7 sm:p-10 xl:p-14" style="grid-area:chu">
+      <h1 id="hero-title" class="font-extrabold tracking-[-0.035em] leading-[1.04] text-[clamp(2.1rem,5.2vw,4.3rem)] text-balance"></h1>
+      <p id="hero-sub" class="mt-4 text-base sm:text-lg text-gray-700 max-w-[46ch]"></p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href="#thuc-don" class="h-12 px-6 rounded-2xl bg-cam-nut hover:bg-cam-nhan text-white font-bold inline-flex items-center">Đặt cơm ngay</a>
+        <a href="#thuc-don-tuan" class="h-12 px-6 rounded-2xl border-2 border-muc hover:bg-muc hover:text-white font-bold inline-flex items-center">Xem thực đơn tuần</a>
+      </div>
+    </div>
+    <button id="hero-photo" class="ngan block text-left min-h-[220px]" style="grid-area:anh"></button>
+    <div class="ngan px-4 py-5 sm:px-7 sm:py-6" style="grid-area:gio">
+      <p class="text-sm font-medium text-gray-700" data-clock="label"></p>
+      <p class="mt-1 font-extrabold tracking-tight text-[clamp(1.55rem,3.1vw,2.6rem)] leading-none" data-clock="time"></p>
+      <p class="mt-2 text-sm text-gray-600" data-clock="deliver"></p>
+    </div>
+    <div class="ngan px-4 py-5 sm:px-7 sm:py-6" style="grid-area:ship">
+      <div class="flex flex-wrap gap-1.5" data-boxes aria-hidden="true"></div>
+      <p class="mt-2.5 text-sm font-medium leading-snug" data-freeship-text></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 3 + 4. BỘ LỌC & THỰC ĐƠN ============ -->
+<section id="thuc-don" class="max-w-7xl mx-auto px-4 pt-14">
+  <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+    <h2 class="text-3xl font-extrabold tracking-tight" id="menu-title">Thực đơn</h2>
+    <p class="text-gray-600" id="menu-note"></p>
+  </div>
+  <div class="sticky top-[6.2rem] md:top-16 z-30 -mx-4 px-4 py-3 bg-kem/95 backdrop-blur mt-3">
+    <div class="flex flex-col xl:flex-row gap-3 xl:items-center">
+      <div id="cats" class="no-bar flex gap-2 overflow-x-auto -mx-4 px-4 xl:mx-0 xl:px-0 xl:flex-1" role="group" aria-label="Lọc theo loại món"></div>
+      <div class="flex gap-2">
+        <label class="relative flex-1 xl:w-44">
+          <span class="sr-only">Tìm món</span>
+          <span data-icon="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500"></span>
+          <input id="search" type="search" placeholder="Tìm món" class="o-nhap !py-2.5 !pl-10" autocomplete="off">
+        </label>
+        <label class="shrink-0"><span class="sr-only">Sắp xếp</span>
+          <select id="sort" class="o-nhap !py-2.5 !w-auto h-full font-medium">
+            <option value="best">Bán chạy nhất</option>
+            <option value="price">Giá thấp đến cao</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </div>
+  <div id="grid" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6 mt-4"></div>
+</section>
+
+<!-- ============ 7a. THỰC ĐƠN TUẦN ============ -->
+<section id="thuc-don-tuan" class="max-w-7xl mx-auto px-4 pt-20">
+  <h2 class="text-3xl font-extrabold tracking-tight">Tuần này ăn gì</h2>
+  <p class="mt-1 text-gray-600">Đồ uống, món ăn kèm và combo có mỗi ngày, từ Thứ 2 đến Thứ 6.</p>
+  <div id="week-tabs" role="tablist" aria-label="Chọn ngày" class="no-bar mt-5 flex gap-1 overflow-x-auto border-b-2 border-[#F0E4D4]"></div>
+  <div id="week-panel" role="tabpanel" tabindex="0" class="mt-2 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8"></div>
+</section>
+
+<!-- ============ 7b. ĐÁNH GIÁ ============ -->
+<section id="danh-gia" class="max-w-7xl mx-auto px-4 pt-20">
+  <h2 class="text-3xl font-extrabold tracking-tight">Sinh viên ăn rồi nói gì</h2>
+  <div id="reviews" class="mt-5"></div>
+</section>
+</main>
+
+<!-- ============ 7c. FOOTER ============ -->
+<footer class="mt-20 bg-muc text-gray-200">
+  <div class="max-w-7xl mx-auto px-4 pt-12 pb-28 md:pb-12 grid gap-10 md:grid-cols-3">
+    <div>
+      <p class="font-extrabold text-xl text-white" data-shop="brand"></p>
+      <p class="mt-1" data-shop="slogan"></p>
+      <p class="mt-4 flex gap-2"><span data-icon="map-pin"></span><span data-shop="address"></span></p>
+      <div id="contact" class="mt-4 flex flex-wrap gap-2"></div>
+    </div>
+    <div>
+      <h3 class="font-bold text-white">Giờ nhận đơn và giao</h3>
+      <dl id="hours" class="mt-3 grid gap-3"></dl>
+    </div>
+    <div>
+      <h3 class="font-bold text-white">Khu vực giao hàng</h3>
+      <ul id="areas" class="mt-3 flex flex-wrap gap-2"></ul>
+      <a id="map-link" target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-2 font-semibold text-white underline underline-offset-4">Xem bản đồ khu vực</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Thanh giỏ hàng dính đáy màn hình (điện thoại) -->
+<div id="bottom-bar" hidden class="md:hidden fixed inset-x-0 bottom-0 z-40 px-3 pt-2 pb-[max(.75rem,env(safe-area-inset-bottom))] bg-kem/95 backdrop-blur border-t border-[#F0E4D4]">
+  <button data-act="open-cart" class="w-full h-14 rounded-2xl bg-cam-nut text-white font-bold flex items-center justify-between px-5">
+    <span class="flex items-center gap-2.5"><span data-icon="shopping-bag"></span><span data-cart="count-text"></span></span><span data-cart="total" class="text-lg"></span>
+  </button>
+</div>
+
+<!-- ============ 5. MODAL TÙY CHỈNH MÓN ============ -->
+<div id="item-layer" class="layer sheet" inert>
+  <div class="nen" data-close="item-layer"></div>
+  <div class="panel absolute inset-x-0 bottom-0 sm:inset-0 sm:m-auto sm:h-fit max-h-[92dvh] sm:max-w-xl bg-kem rounded-t-[28px] sm:rounded-[28px] flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="item-name" tabindex="-1">
+    <div id="item-body" class="overflow-y-auto overscroll-contain"></div>
+    <div id="item-foot" class="shrink-0 border-t border-[#F0E4D4] bg-white p-4 flex gap-3"></div>
+  </div>
+</div>
+
+<!-- ============ 6. NGĂN KÉO GIỎ HÀNG ============ -->
+<div id="cart-layer" class="layer drawer" inert>
+  <div class="nen" data-close="cart-layer"></div>
+  <div class="panel absolute inset-y-0 right-0 w-full max-w-[30rem] bg-kem flex flex-col" role="dialog" aria-modal="true" aria-labelledby="cart-title" tabindex="-1">
+    <div class="shrink-0 h-16 px-5 flex items-center justify-between border-b border-[#F0E4D4]">
+      <h2 id="cart-title" class="text-xl font-extrabold tracking-tight">Giỏ hàng</h2>
+      <button data-close="cart-layer" class="w-11 h-11 -mr-2 grid place-items-center rounded-xl hover:bg-cam-nhat" aria-label="Đóng"><span data-icon="x"></span></button>
+    </div>
+    <div class="flex-1 overflow-y-auto overscroll-contain" id="cart-scroll">
+      <div id="cart-main" class="px-5"></div>
+
+      <!-- Biểu mẫu nằm riêng, không vẽ lại khi đổi giỏ hàng để khách không mất chữ đang gõ -->
+      <form id="checkout" novalidate class="px-5 pb-6 grid gap-6" hidden>
+        <fieldset class="grid gap-3">
+          <legend class="font-bold text-lg mb-3">Giao cho ai</legend>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <label class="block"><span class="text-sm font-medium">Họ tên</span>
+              <input name="name" autocomplete="name" class="o-nhap mt-1" maxlength="60"><span class="err text-sm text-red-700" data-err="name"></span></label>
+            <label class="block"><span class="text-sm font-medium">Số điện thoại</span>
+              <input name="phone" type="tel" inputmode="tel" autocomplete="tel" class="o-nhap mt-1" maxlength="16"><span class="err text-sm text-red-700" data-err="phone"></span></label>
+          </div>
+          <label class="block"><span class="text-sm font-medium">Địa chỉ nhận cơm</span>
+            <input name="address" autocomplete="street-address" class="o-nhap mt-1" maxlength="160" placeholder="KTX B6 phòng 302, hoặc số nhà trọ"><span class="err text-sm text-red-700" data-err="address"></span></label>
+          <label class="block"><span class="text-sm font-medium">Lời nhắn cho shipper (không bắt buộc)</span>
+            <input name="note" class="o-nhap mt-1" maxlength="160" placeholder="Gọi trước 5 phút, để ở bàn bảo vệ"></label>
+        </fieldset>
+        <fieldset>
+          <legend class="font-bold text-lg">Nhận lúc nào</legend>
+          <div id="slots" class="mt-2 grid gap-3"></div>
+          <span class="err text-sm text-red-700" data-err="slot"></span>
+        </fieldset>
+        <fieldset>
+          <legend class="font-bold text-lg">Thanh toán</legend>
+          <div class="mt-3 grid grid-cols-2 gap-3">
+            <label class="chon p-3"><input type="radio" name="pay" value="cod" checked><span class="font-medium leading-tight">Tiền mặt (COD)</span></label>
+            <label class="chon p-3"><input type="radio" name="pay" value="qr"><span class="font-medium leading-tight">Chuyển khoản QR</span></label>
+          </div>
+          <div id="qr-box" class="mt-3"></div>
+        </fieldset>
+      </form>
+      <div id="cart-done" hidden class="px-5 py-6"></div>
+    </div>
+    <div id="cart-foot" class="shrink-0 border-t border-[#F0E4D4] bg-white px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]"></div>
+  </div>
+</div>
+
+<!-- Ngăn kéo lịch sử đơn -->
+<div id="orders-layer" class="layer drawer" inert>
+  <div class="nen" data-close="orders-layer"></div>
+  <div class="panel absolute inset-y-0 right-0 w-full max-w-[30rem] bg-kem flex flex-col" role="dialog" aria-modal="true" aria-labelledby="orders-title" tabindex="-1">
+    <div class="shrink-0 h-16 px-5 flex items-center justify-between border-b border-[#F0E4D4]">
+      <h2 id="orders-title" class="text-xl font-extrabold tracking-tight">Đơn của tôi</h2>
+      <button data-close="orders-layer" class="w-11 h-11 -mr-2 grid place-items-center rounded-xl hover:bg-cam-nhat" aria-label="Đóng"><span data-icon="x"></span></button>
+    </div>
+    <div id="orders-body" class="flex-1 overflow-y-auto p-5"></div>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+/* ==========================================================================
+   1. DỮ LIỆU CỦA QUÁN: SỬA MENU, GIÁ, MÃ GIẢM GIÁ Ở ĐÂY
+   --------------------------------------------------------------------------
+   Có 2 cách sửa:
+   a) Sửa trực tiếp bằng tay trong khối này rồi đưa file lên GitHub.
+   b) Sửa trong admin.html, vào "Cài đặt cửa hàng" bấm "Xuất trang khách mới":
+      admin tự viết lại đúng khối này cho bạn.
+   Lưu ý: máy nào đã dùng admin.html thì trang này ưu tiên dữ liệu trong admin
+   (localStorage), nên trên máy đó hãy sửa bằng admin thay vì sửa tay.
+   ========================================================================== */
+/* ===== DATA:START ===== */
+// THÔNG TIN QUÁN
+const SETTINGS = {
+  brand: "Cơm nhà HUST",
+  slogan: "Cơm nóng hổi - Giao tận phòng",
+  phone: "", // số Zalo chốt đơn, vd "0912345678"
+  fanpage: "", // link trang Facebook, để trống nếu chưa có
+  address: "Khu vực Đại học Bách khoa Hà Nội",
+  areas: ["KTX Bách khoa","Tạ Quang Bửu","Trần Đại Nghĩa","Lê Thanh Nghị","Đại Cồ Việt","Giải Phóng","Bạch Mai"], // khu vực giao hàng
+  isOpen: true, // false = tạm ngưng nhận đơn
+  lunchCutoff: "10:30", // giờ chốt ca trưa
+  dinnerCutoff: "17:30", // giờ chốt ca tối
+  lunchSlots: ["11:00 - 11:30","11:30 - 12:00","12:00 - 12:30"],
+  dinnerSlots: ["18:00 - 18:30","18:30 - 19:00","19:00 - 19:30"],
+  shipFee: 10000, // phí ship mặc định
+  freeshipMinQty: 3, // đủ số suất này thì tự freeship
+  bankBin: "970422", // mã ngân hàng, xem danh sách BANKS bên dưới
+  bankAccount: "", // số tài khoản nhận tiền
+  bankOwner: "", // tên chủ tài khoản, viết không dấu
+};
+
+// THỰC ĐƠN: mỗi dòng là một món, thêm/xóa/sửa thoải mái (id không được trùng nhau)
+//   category : 'suon' | 'ga' | 'chay' | 'nuoc' | 'combo'
+//   price    : giá bán      oldPrice: giá gốc gạch ngang (0 = không hiện)
+//   servings : số suất tính vào freeship (đồ uống = 0, combo 3 người = 3)
+//   badge    : 'none' | 'best' (Best Seller) | 'new' (Món mới) | 'low' (Còn ít suất)
+//   kcal     : 0 = không hiện     sold: chỉ dùng để xếp "Bán chạy nhất"
+//   available: false = hết hàng
+const PRODUCTS = [
+  { id: "com-suon-trung", name: "Cơm sườn nướng trứng ốp la", category: "suon", price: 40000, oldPrice: 45000, servings: 1, kcal: 720, badge: "best", sold: 96, available: true, desc: "Sườn nướng mỡ hành, trứng ốp la, dưa góp, nước mắm chua ngọt", image: "https://images.unsplash.com/photo-1766050587783-1c90751275dd" },
+  { id: "com-thit-kho", name: "Cơm thịt kho tàu", category: "suon", price: 32000, oldPrice: 0, servings: 1, kcal: 680, badge: "none", sold: 71, available: true, desc: "Ba chỉ kho nước dừa, rau muống xào tỏi, canh rau ngót", image: "https://images.unsplash.com/photo-1570275239925-4af0aa93a0dc" },
+  { id: "com-xa-xiu", name: "Cơm thịt xá xíu", category: "suon", price: 35000, oldPrice: 0, servings: 1, kcal: 640, badge: "none", sold: 58, available: true, desc: "Xá xíu thái lát rưới sốt, cải ngọt luộc, canh bí xanh", image: "https://images.unsplash.com/photo-1715692728122-50b4494e0a0f" },
+  { id: "com-thit-bam", name: "Cơm thịt băm rim", category: "suon", price: 30000, oldPrice: 0, servings: 1, kcal: 590, badge: "none", sold: 64, available: true, desc: "Thịt băm rim nấm, bắp cải xào, canh rau cải", image: "https://images.unsplash.com/photo-1612259980822-e13d828e1076" },
+  { id: "com-heo-xu", name: "Cơm heo chiên xù", category: "suon", price: 38000, oldPrice: 0, servings: 1, kcal: 780, badge: "new", sold: 40, available: true, desc: "Thịt heo tẩm bột chiên giòn, salad bắp cải, trứng cuộn", image: "https://images.unsplash.com/photo-1616645297079-dfaf44a6f977" },
+  { id: "com-ga-cay", name: "Cơm gà giòn sốt cay", category: "ga", price: 38000, oldPrice: 0, servings: 1, kcal: 750, badge: "best", sold: 88, available: true, desc: "Gà chiên giòn trộn sốt ớt, trứng luộc, dưa leo", image: "https://images.unsplash.com/photo-1569058242252-623df46b5025" },
+  { id: "com-ga-nghe", name: "Cơm gà quay nghệ", category: "ga", price: 42000, oldPrice: 0, servings: 1, kcal: 730, badge: "low", sold: 47, available: true, desc: "Đùi gà quay da vàng, cơm nghệ, dưa góp, canh rong biển", image: "https://images.unsplash.com/photo-1603496987674-79600a000f55" },
+  { id: "com-ga-cam", name: "Cơm gà sốt cam", category: "ga", price: 37000, oldPrice: 0, servings: 1, kcal: 620, badge: "none", sold: 52, available: true, desc: "Gà xào sốt cam chua ngọt, súp lơ xanh luộc, cơm trắng", image: "https://images.unsplash.com/photo-1525755662778-989d0524087e" },
+  { id: "com-uc-ga", name: "Cơm ức gà áp chảo", category: "chay", price: 45000, oldPrice: 0, servings: 1, kcal: 480, badge: "none", sold: 43, available: true, desc: "150g ức gà áp chảo, đậu Hà Lan, cà rốt, ngô, ít dầu", image: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b" },
+  { id: "com-dau-hu", name: "Cơm đậu hũ chiên hành", category: "chay", price: 30000, oldPrice: 0, servings: 1, kcal: 510, badge: "none", sold: 36, available: true, desc: "Đậu hũ chiên vàng tẩm hành, rau củ luộc, canh rau dền", image: "https://images.unsplash.com/photo-1762305194201-077e7e23ccf2" },
+  { id: "bowl-rau-trung", name: "Bowl rau củ đậu hũ và trứng", category: "chay", price: 39000, oldPrice: 0, servings: 1, kcal: 430, badge: "new", sold: 29, available: true, desc: "Đậu hũ áp chảo, trứng luộc, ngô, bắp cải tím, sốt mè", image: "https://images.unsplash.com/photo-1546069901-d5bfd2cbfb1f" },
+  { id: "combo-3", name: "Combo phòng 3 người", category: "combo", price: 105000, oldPrice: 120000, servings: 3, kcal: 0, badge: "best", sold: 33, available: true, desc: "3 suất cơm thịt nướng, 1 canh lớn, rau sống, 3 nước sâm", image: "https://images.unsplash.com/photo-1562565652-a0d8f0c59eb4" },
+  { id: "combo-5", name: "Combo nhóm 5 người", category: "combo", price: 170000, oldPrice: 199000, servings: 5, kcal: 0, badge: "none", sold: 14, available: true, desc: "5 suất cơm, 4 món mặn đổi theo ngày, 1 canh lớn, 5 nước sâm", image: "https://images.unsplash.com/photo-1763647818427-326fa8e6699f" },
+  { id: "nuoc-sam", name: "Nước sâm mát", category: "nuoc", price: 10000, oldPrice: 0, servings: 0, kcal: 90, badge: "none", sold: 60, available: true, desc: "Nấu từ mía lau, râu ngô, ít đường, chai 350ml", image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc" },
+  { id: "tra-dao", name: "Trà đào đá", category: "nuoc", price: 15000, oldPrice: 0, servings: 0, kcal: 130, badge: "none", sold: 38, available: true, desc: "Trà đen ủ lạnh, đào miếng, ly 500ml", image: "https://images.unsplash.com/photo-1499638673689-79a0b5115d87" },
+  { id: "chanh-bac-ha", name: "Chanh tươi bạc hà", category: "nuoc", price: 12000, oldPrice: 0, servings: 0, kcal: 85, badge: "none", sold: 31, available: true, desc: "Chanh vắt tay, lá bạc hà, ly 500ml", image: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd" },
+  { id: "nuoc-cam", name: "Nước cam vắt", category: "nuoc", price: 18000, oldPrice: 0, servings: 0, kcal: 110, badge: "none", sold: 22, available: true, desc: "Cam sành vắt trong ngày, không thêm đường", image: "https://images.unsplash.com/photo-1600271886742-f049cd451bba" },
+  { id: "dui-ga-ran", name: "Đùi gà rán (1 cái)", category: "nuoc", price: 20000, oldPrice: 0, servings: 0, kcal: 290, badge: "none", sold: 27, available: true, desc: "Gọi thêm ăn kèm cơm, chiên khi có đơn", image: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec" },
+];
+
+// TOPPING GỌI THÊM: dòng có type 'rice' là lựa chọn "Thêm cơm" trong mục Lượng cơm
+const TOPPINGS = [
+  { id: "them-com", name: "Thêm cơm", price: 5000, available: true, type: "rice" },
+  { id: "trung-op-la", name: "Trứng ốp la", price: 6000, available: true, type: "topping" },
+  { id: "cha-la-lot", name: "Chả lá lốt", price: 10000, available: true, type: "topping" },
+  { id: "canh-rong-bien", name: "Canh rong biển", price: 5000, available: true, type: "topping" },
+  { id: "nuoc-sam-kem", name: "Nước sâm", price: 10000, available: true, type: "topping" },
+];
+
+// MÃ GIẢM GIÁ
+//   type: 'cash' (trừ thẳng số tiền value) | 'percent' (giảm value %) | 'freeship'
+//   minOrder: đơn tối thiểu (đ)   minServings: số suất tối thiểu   maxDiscount: mức giảm tối đa của loại % (0 = không giới hạn)
+const VOUCHERS = [
+  { code: "SINHVIEN", type: "cash", value: 5000, maxDiscount: 0, minOrder: 30000, minServings: 0, active: true, desc: "Giảm 5.000đ cho sinh viên" },
+  { code: "NHOM3", type: "freeship", value: 0, maxDiscount: 0, minOrder: 90000, minServings: 0, active: true, desc: "Freeship cho đơn từ 90.000đ" },
+  { code: "GIAM10", type: "percent", value: 10, maxDiscount: 15000, minOrder: 60000, minServings: 0, active: false, desc: "Giảm 10%, tối đa 15.000đ" },
+];
+
+// THỰC ĐƠN TUẦN: 1 = Thứ 2 ... 5 = Thứ 6, ghi id các món cơm bán trong ngày
+// (đồ uống và combo bán mỗi ngày nên không cần ghi). Ngày để trống [] = nghỉ bán.
+const WEEKLY_MENU = {
+  1: ["com-suon-trung","com-thit-kho","com-thit-bam","com-ga-cay","com-ga-cam","com-uc-ga","com-dau-hu"],
+  2: ["com-suon-trung","com-xa-xiu","com-heo-xu","com-ga-cay","com-ga-nghe","com-uc-ga","bowl-rau-trung"],
+  3: ["com-suon-trung","com-thit-kho","com-thit-bam","com-heo-xu","com-ga-cay","com-ga-nghe","com-uc-ga","com-dau-hu"],
+  4: ["com-suon-trung","com-xa-xiu","com-thit-bam","com-ga-cay","com-ga-cam","com-dau-hu","bowl-rau-trung"],
+  5: ["com-suon-trung","com-thit-kho","com-xa-xiu","com-heo-xu","com-ga-cam","com-ga-nghe","com-uc-ga","bowl-rau-trung"],
+};
+/* ===== DATA:END ===== */
+
+// ĐÁNH GIÁ: chép nhận xét THẬT của khách vào đây, mỗi khách một dòng, ví dụ:
+//   { name: 'Tên khách', info: 'K68 Kinh tế, KTX B6', stars: 5, text: 'Nội dung khách nhắn' },
+// Khi còn trống: chạy trên máy bạn sẽ thấy ô mẫu để xem bố cục, còn khách vào web chỉ thấy lời mời góp ý.
+const REVIEWS = [
+];
+
+/* ==========================================================================
+   2. PHẦN DÙNG CHUNG (giống hệt nhau ở index.html và admin.html)
+   Sửa ở file này thì nhớ sửa y như vậy ở file kia.
+   ========================================================================== */
+
+// Tên các "ngăn" dữ liệu trong localStorage. Hai trang đọc/ghi cùng những key này.
+const KEYS = {
+  products: 'comhop_products',
+  toppings: 'comhop_toppings',
+  vouchers: 'comhop_vouchers',
+  weekly:   'comhop_weekly_menu',
+  orders:   'comhop_orders',
+  settings: 'comhop_settings',
+  expenses: 'comhop_expenses',
+  meta:     'comhop_meta',          // ghi nhớ lần xuất trang khách gần nhất (chỉ admin dùng)
+  cart:     'comhop_cart',          // giỏ hàng (chỉ trang khách dùng)
+  customer: 'comhop_customer',      // thông tin người nhận lưu cho lần sau (chỉ trang khách)
+  myOrders: 'comhop_my_order_ids',  // mã các đơn đặt từ máy này (chỉ trang khách)
+};
+
+// Đọc/ghi localStorage an toàn: dữ liệu hỏng hoặc trình duyệt chặn thì không làm sập trang.
+const DB = {
+  get(key, fallback = null) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch { return false; }
+  },
+  del(key) { try { localStorage.removeItem(key); } catch { /* bỏ qua */ } },
+};
+
+// Danh mục món. "daily: true" = bán mỗi ngày, không cần xếp vào thực đơn tuần.
+const CATEGORIES = [
+  { id: 'suon',  name: 'Cơm sườn/Thịt' },
+  { id: 'ga',    name: 'Cơm gà' },
+  { id: 'chay',  name: 'Cơm chay/Healthy' },
+  { id: 'nuoc',  name: 'Đồ uống & Ăn kèm', daily: true },
+  { id: 'combo', name: 'Combo nhóm', daily: true },
+];
+const BADGES      = { none: 'Không có', best: 'Best Seller', new: 'Món mới', low: 'Còn ít suất' };
+const STATUSES    = { pending: 'Chờ xác nhận', cooking: 'Đang nấu', delivering: 'Đang giao', done: 'Hoàn thành', cancelled: 'Đã hủy' };
+const SHIFT_NAMES = { lunch: 'Ca trưa', dinner: 'Ca tối' };
+const PAY_NAMES   = { cod: 'Tiền mặt (COD)', qr: 'Chuyển khoản QR' };
+const DAY_NAMES   = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+
+// Mã BIN ngân hàng theo chuẩn VietQR/NAPAS
+const BANKS = {
+  '970436': 'Vietcombank', '970415': 'VietinBank', '970418': 'BIDV', '970405': 'Agribank',
+  '970422': 'MB Bank', '970407': 'Techcombank', '970416': 'ACB', '970432': 'VPBank',
+  '970423': 'TPBank', '970403': 'Sacombank', '970441': 'VIB', '970443': 'SHB',
+  '970437': 'HDBank', '970426': 'MSB', '970448': 'OCB', '970440': 'SeABank',
+  '970449': 'LPBank', '970431': 'Eximbank', '970428': 'Nam A Bank', '546034': 'CAKE',
+  '546035': 'Ubank', '963388': 'Timo',
+};
+
+/* ---------- Tiện ích nhỏ ---------- */
+const $  = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+// 35000 -> "35.000đ"
+const vnd = (n) => Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+
+// Chống chèn mã độc: mọi chữ do người dùng nhập đều phải qua esc() trước khi đưa vào HTML
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Bỏ dấu tiếng Việt để tìm kiếm: gõ "com ga" vẫn ra "Cơm gà"
+const noAccent = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+
+const uid = (prefix) => prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const pad = (n) => String(n).padStart(2, '0');
+
+// Ngày theo giờ máy, dạng "2026-12-23" (không dùng toISOString vì sẽ lệch múi giờ)
+const ymd = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromYmd = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const dmy = (s) => s.split('-').reverse().join('/');
+
+const catOf = (id) => CATEGORIES.find((c) => c.id === id) || CATEGORIES[0];
+
+// Ảnh Unsplash: tự xin đúng kích thước cần dùng cho nhẹ. Link ảnh khác giữ nguyên.
+const NO_IMAGE = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#FFEDD5"/><g fill="none" stroke="#EA580C" stroke-width="8" stroke-linejoin="round"><rect x="110" y="95" width="180" height="110" rx="22"/><path d="M200 95v110M200 150h90"/></g></svg>');
+const photo = (url, w = 480, h = Math.round(w * 0.75)) => {
+  if (!url) return NO_IMAGE;
+  if (!url.includes('images.unsplash.com')) return url;
+  return `${url.split('?')[0]}?auto=format&fit=crop&w=${w}&h=${h}&q=70`;
+};
+
+// Icon Lucide được nhúng sẵn trong file nên không phải tải thêm thư viện
+const icon = (name, cls = 'w-5 h-5') => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+const hydrateIcons = () => $$('[data-icon]').forEach((el) => { el.outerHTML = icon(el.dataset.icon, el.className || undefined); });
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* thử cách cũ bên dưới */ }
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.append(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch { /* bỏ qua */ }
+  ta.remove(); return ok;
+}
+
+/* ---------- Thông báo Toast ---------- */
+function toast(message, type = 'ok') {
+  const el = document.createElement('div');
+  const look = { ok: ['circle-check', 'text-green-700'], error: ['circle-alert', 'text-red-600'], info: ['info', 'text-orange-700'] }[type];
+  el.className = 'toast'; el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+  el.innerHTML = `<span class="${look[1]}">${icon(look[0])}</span><span>${esc(message)}</span>`;
+  $('#toasts').append(el);
+  while ($('#toasts').children.length > MAX_TOASTS) $('#toasts').firstChild.remove();
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 250); }, type === 'error' ? 4500 : 2600);
+}
+
+/* ---------- Lớp phủ: modal & ngăn kéo (Esc để đóng, giữ phím Tab bên trong) ---------- */
+const layers = [];
+function openLayer(id) {
+  const el = document.getElementById(id);
+  if (!el || layers.some((l) => l.el === el)) return;
+  layers.push({ el, back: document.activeElement });
+  el.classList.add('open'); el.removeAttribute('inert');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => (el.querySelector('[data-autofocus]') || el.querySelector('[role=dialog]'))?.focus({ preventScroll: true }), 30);
+}
+function closeLayer(id) {
+  const i = id ? layers.findIndex((l) => l.el.id === id) : layers.length - 1;
+  if (i < 0) return;
+  const [{ el, back }] = layers.splice(i, 1);
+  el.classList.remove('open'); el.setAttribute('inert', '');
+  if (!layers.length) document.body.style.overflow = '';
+  if (back?.isConnected) back.focus({ preventScroll: true });
+  el.dispatchEvent(new CustomEvent('layer:closed'));
+}
+document.addEventListener('keydown', (e) => {
+  const top = layers.at(-1); if (!top) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeLayer(top.el.id); return; }
+  if (e.key !== 'Tab') return;
+  const list = $$('button,a[href],input,select,textarea,[tabindex="0"]', top.el).filter((x) => !x.disabled && x.offsetParent !== null);
+  if (!list.length) return;
+  const first = list[0], last = list.at(-1);
+  if (e.shiftKey && (document.activeElement === first || !top.el.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+document.addEventListener('click', (e) => {
+  const closer = e.target.closest('[data-close]');
+  if (closer) closeLayer(closer.dataset.close || undefined);
+});
+
+/* ---------- Quy tắc bán hàng ---------- */
+
+// Món có bán trong ngày đó không? (đồ uống, combo bán mỗi ngày; cơm thì theo thực đơn tuần)
+const soldOnDay = (product, dayIndex, weekly) => Boolean(catOf(product.category).daily) || (weekly[dayIndex] || []).includes(product.id);
+
+// Các ca còn nhận đơn của ngày giao gần nhất (bỏ qua ngày chưa xếp thực đơn, ca đã chốt)
+function openShifts(shop, now = new Date()) {
+  for (let i = 0; i < 8; i++) {
+    const day = addDays(now, i), date = ymd(day);
+    if (!(shop.weekly[day.getDay()] || []).length) continue;
+    const list = ['lunch', 'dinner'].map((shift) => {
+      const [h, m] = (shift === 'lunch' ? shop.settings.lunchCutoff : shop.settings.dinnerCutoff).split(':').map(Number);
+      const cutoff = fromYmd(date); cutoff.setHours(h, m, 0, 0);
+      return { date, dayIndex: day.getDay(), shift, cutoff, slots: shift === 'lunch' ? shop.settings.lunchSlots : shop.settings.dinnerSlots };
+    }).filter((s) => now < s.cutoff && s.slots.length);
+    if (list.length) return list;
+  }
+  return [];
+}
+
+// Lượng cơm: giá "Thêm cơm" lấy từ topping có type "rice" nên sửa được trong admin
+function riceOptions(shop) {
+  const extra = shop.toppings.find((t) => t.type === 'rice');
+  const list = [{ id: 'vua', name: 'Cơm vừa', price: 0 }, { id: 'it', name: 'Ít cơm', price: 0 }];
+  if (extra && extra.available) list.push({ id: 'them', name: extra.name, price: extra.price });
+  return list;
+}
+
+// Kiểm tra mã giảm giá. Trả về { discount, shipDiscount } hoặc { error }
+function checkVoucher(code, { subtotal, servings, shipFee }, shop) {
+  const v = shop.vouchers.find((x) => x.code === String(code).trim().toUpperCase());
+  if (!v || !v.active) return { error: `Mã ${String(code).toUpperCase()} không tồn tại hoặc đã tắt.` };
+  if (v.minOrder && subtotal < v.minOrder) return { error: `Mã ${v.code} dùng cho đơn từ ${vnd(v.minOrder)}. Bạn cần thêm ${vnd(v.minOrder - subtotal)}.` };
+  if (v.minServings && servings < v.minServings) return { error: `Mã ${v.code} dùng cho đơn từ ${v.minServings} suất. Bạn cần thêm ${v.minServings - servings} suất.` };
+  if (v.type === 'freeship') {
+    if (!shipFee) return { error: `Đơn này đã được freeship nên không cần mã ${v.code}.` };
+    return { voucher: v, discount: 0, shipDiscount: shipFee };
+  }
+  let discount = v.type === 'percent' ? Math.round(subtotal * v.value / 100) : v.value;
+  if (v.type === 'percent' && v.maxDiscount) discount = Math.min(discount, v.maxDiscount);
+  return { voucher: v, discount: Math.min(discount, subtotal), shipDiscount: 0 };
+}
+
+// Công thức tính tiền duy nhất cho cả hai trang.
+// items: [{ qty, servings, unitPrice }]
+//   Tổng khách trả = Tiền món + Phí ship - Voucher
+function priceOrder(items, voucherCode, shop) {
+  const subtotal = items.reduce((s, x) => s + x.unitPrice * x.qty, 0);
+  const servings = items.reduce((s, x) => s + x.servings * x.qty, 0);
+  const autoFreeship = servings >= shop.settings.freeshipMinQty;
+  const shipFee = !items.length || autoFreeship ? 0 : shop.settings.shipFee;
+  let discount = 0, shipDiscount = 0, voucherError = '';
+  if (voucherCode && items.length) {
+    const r = checkVoucher(voucherCode, { subtotal, servings, shipFee }, shop);
+    if (r.error) voucherError = r.error; else ({ discount, shipDiscount } = r);
+  }
+  return { subtotal, servings, autoFreeship, shipFee, discount, shipDiscount, voucherError, total: subtotal + shipFee - discount - shipDiscount };
+}
+
+// Đoạn chữ gửi Zalo. Trang admin đọc ngược được đoạn này ở nút "Nhập đơn từ Zalo",
+// nên nếu đổi mẫu chữ ở đây thì phải đổi cả hàm parseOrderText() trong admin.html.
+function orderToText(o, brand) {
+  const L = [`ĐƠN HÀNG ${brand.toUpperCase()}`, `Mã đơn: ${o.id}`, `Khách: ${o.customer.name} - ${o.customer.phone}`,
+    `Địa chỉ: ${o.customer.address}`, `Giao: ${SHIFT_NAMES[o.shift]}, ${dmy(o.deliveryDate)}, ${o.slot}`, ''];
+  o.items.forEach((it) => {
+    L.push(`${it.qty} x ${it.name}: ${vnd(it.unitPrice * it.qty)}`);
+    if (it.rice && it.rice.id !== 'vua') L.push(`   Lượng cơm: ${it.rice.name}`);
+    if (it.toppings.length) L.push(`   Topping: ${it.toppings.map((t) => t.name).join(', ')}`);
+    if (it.forName) L.push(`   Người ăn: ${it.forName}`);
+    if (it.note) L.push(`   Ghi chú: ${it.note}`);
+  });
+  L.push('', `Tiền món: ${vnd(o.subtotal)}`, `Phí ship: ${o.shipFee ? vnd(o.shipFee) : 'Freeship'}`);
+  if (o.voucherCode) L.push(`Mã ${o.voucherCode}: -${vnd(o.discount + o.shipDiscount)}`);
+  L.push(`TỔNG: ${vnd(o.total)}`, `Thanh toán: ${PAY_NAMES[o.paymentMethod]}${o.paymentMethod === 'qr' ? `, nội dung ${o.customer.phone}` : ''}`);
+  if (o.note) L.push(`Lời nhắn: ${o.note}`);
+  return L.join('\n');
+}
+
+/* ---------- Mã VietQR (chuẩn EMVCo của NAPAS), tạo ngay trên máy, không gửi dữ liệu đi đâu ---------- */
+function vietQrPayload({ bankBin, bankAccount, amount, content }) {
+  const f = (id, v) => id + pad(v.length) + v;
+  const bank = f('00', 'A000000727') + f('01', f('00', bankBin) + f('01', bankAccount)) + f('02', 'QRIBFTTA');
+  let s = f('00', '01') + f('01', amount ? '12' : '11') + f('38', bank) + f('53', '704')
+    + (amount ? f('54', String(Math.round(amount))) : '') + f('58', 'VN') + (content ? f('62', f('08', content)) : '') + '6304';
+  let crc = 0xffff;                                   // CRC-16/CCITT-FALSE
+  for (const ch of s) {
+    crc ^= ch.charCodeAt(0) << 8;
+    for (let i = 0; i < 8; i++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+  }
+  return s + crc.toString(16).toUpperCase().padStart(4, '0');
+}
+function qrSvg(text) {
+  if (typeof qrcode !== 'function') return '<p class="text-sm">Không tải được thư viện vẽ mã QR. Kiểm tra kết nối mạng rồi thử lại.</p>';
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  return q.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
+}
+const hasBank = (s) => Boolean(BANKS[s.bankBin] && /^[0-9A-Za-z]{4,19}$/.test(s.bankAccount || ''));
+
+const ICONS = {
+  'circle-alert': '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+  'circle-check': '<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>',
+  'clock': '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  'copy': '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  'info': '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  'map-pin': '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  'message-circle': '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>',
+  'minus': '<path d="M5 12h14"/>',
+  'phone': '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>',
+  'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  'receipt-text': '<path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/>',
+  'search': '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+  'shopping-bag': '<path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/>',
+  'trash-2': '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+};
+
+/* ==========================================================================
+   3. TRẠNG THÁI TRANG KHÁCH
+   ========================================================================== */
+const MAX_TOASTS = 1;                  // số thông báo hiện cùng lúc
+const shop = {};                       // dữ liệu quán đang dùng
+let cart = DB.get(KEYS.cart, []);      // [{ lid, productId, qty, riceId, toppingIds, note, forName }]
+let voucherCode = '';                  // mã giảm giá đang áp dụng
+let filter = { cat: 'all', q: '', sort: 'best' };
+let shifts = [];                       // các ca còn nhận đơn của ngày giao gần nhất
+let chosenSlot = '';                   // "lunch|11:00 - 11:30"
+let weekDay = 0;                       // ngày đang xem ở thực đơn tuần
+let draft = null;                      // món đang tùy chỉnh trong modal
+
+// Ưu tiên dữ liệu admin đã lưu trên máy này, không có thì dùng dữ liệu viết trong file
+function loadShop() {
+  shop.settings = { ...SETTINGS, ...DB.get(KEYS.settings, {}) };
+  shop.products = DB.get(KEYS.products) || PRODUCTS;
+  shop.toppings = DB.get(KEYS.toppings) || TOPPINGS;
+  shop.vouchers = DB.get(KEYS.vouchers) || VOUCHERS;
+  shop.weekly   = DB.get(KEYS.weekly)   || WEEKLY_MENU;
+  shifts = openShifts(shop);
+}
+const productOf = (id) => shop.products.find((p) => p.id === id);
+const saveCart = () => DB.set(KEYS.cart, cart);
+const customizable = (p) => p.category !== 'nuoc';
+
+// Vì sao món này chưa đặt được? Trả về '' nếu đặt được.
+function blockReason(p) {
+  if (!p) return 'Món đã ngừng bán';
+  if (!p.available) return 'Hết hàng';
+  if (shifts[0] && !soldOnDay(p, shifts[0].dayIndex, shop.weekly)) return 'Không có trong ngày giao này';
+  return '';
+}
+
+// Ghép dữ liệu giỏ hàng với giá hiện tại rồi tính tiền
+function cartView() {
+  const rice = riceOptions(shop);
+  const lines = cart.map((l) => {
+    const p = productOf(l.productId);
+    const r = rice.find((x) => x.id === l.riceId) || rice[0];
+    const tops = l.toppingIds.map((id) => shop.toppings.find((t) => t.id === id && t.available)).filter(Boolean);
+    const hasRice = p && customizable(p) && p.category !== 'combo';
+    const unitPrice = p ? p.price + (hasRice ? r.price : 0) + tops.reduce((s, t) => s + t.price, 0) : 0;
+    return { ...l, p, rice: hasRice ? r : null, tops, unitPrice, servings: p ? p.servings : 0, blocked: blockReason(p) };
+  });
+  const money = priceOrder(lines.filter((l) => l.p), voucherCode, shop);
+  return { lines, money, count: cart.reduce((s, l) => s + l.qty, 0) };
+}
+
+/* ==========================================================================
+   4. VẼ GIAO DIỆN
+   ========================================================================== */
+const whenText = (s) => {
+  const today = ymd(), tomorrow = ymd(addDays(new Date(), 1));
+  return s.date === today ? 'hôm nay' : s.date === tomorrow ? 'ngày mai' : `${DAY_NAMES[s.dayIndex]}, ${dmy(s.date).slice(0, 5)}`;
+};
+
+function renderShopInfo() {
+  const s = shop.settings;
+  $$('[data-shop]').forEach((el) => { el.textContent = s[el.dataset.shop] || ''; });
+  document.title = `${s.brand} | Cơm hộp giao tận phòng cho sinh viên`;
+  $('#closed-bar').hidden = s.isOpen;
+
+  const meals = shop.products.filter((p) => p.servings === 1 && p.available);
+  const min = meals.length ? Math.min(...meals.map((p) => p.price)) : 0;
+  $('#hero-title').textContent = `Cơm nhà từ\u00a0${Math.round(min / 1000)}K, gom\u00a0${s.freeshipMinQty}\u00a0suất là\u00a0freeship`;
+  $('#hero-sub').textContent = `Đặt trong giờ giải lao, đến bữa có cơm nóng tận phòng. Rủ cả phòng hoặc cả lớp đặt chung một địa chỉ để khỏi trả ${vnd(s.shipFee)} tiền ship.`;
+
+  const phone = s.phone.replace(/\D/g, '');
+  $('#contact').innerHTML = [
+    phone && `<a href="https://zalo.me/${phone}" target="_blank" rel="noopener" class="h-11 px-4 rounded-xl bg-white text-muc font-bold inline-flex items-center gap-2">${icon('message-circle')}Nhắn Zalo</a>`,
+    phone && `<a href="tel:${phone}" class="h-11 px-4 rounded-xl border border-gray-500 font-bold inline-flex items-center gap-2">${icon('phone')}${esc(s.phone)}</a>`,
+    /^https?:\/\//.test(s.fanpage) && `<a href="${esc(s.fanpage)}" target="_blank" rel="noopener" class="h-11 px-4 rounded-xl border border-gray-500 font-bold inline-flex items-center">Fanpage</a>`,
+  ].filter(Boolean).join('');
+  const hour = (name, cut, slots) => slots.length ? `<div><dt class="text-white font-medium">${name}, chốt đơn ${esc(cut)}</dt><dd>Giao ${slots.map(esc).join(', ')}</dd></div>` : '';
+  $('#hours').innerHTML = hour('Ca trưa', s.lunchCutoff, s.lunchSlots) + hour('Ca tối', s.dinnerCutoff, s.dinnerSlots) + '<div><dd>Bán từ Thứ 2 đến Thứ 6</dd></div>';
+  $('#areas').innerHTML = s.areas.map((a) => `<li class="px-3 py-1.5 rounded-lg bg-white/10">${esc(a)}</li>`).join('');
+  $('#map-link').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.address);
+}
+
+// Đồng hồ đếm ngược tới giờ chốt ca gần nhất
+function tick() {
+  const s = shifts[0];
+  if (s && Date.now() >= s.cutoff) {     // vừa hết giờ: chuyển sang ca kế tiếp
+    shifts = openShifts(shop); renderAll();
+    if (layers.length) toast(`${SHIFT_NAMES[s.shift]} vừa chốt đơn, khung giờ giao đã cập nhật.`, 'info');
+    return;
+  }
+  let label = 'Quán chưa mở ca mới', time = '', deliver = '';
+  if (s) {
+    const left = Math.max(0, Math.floor((s.cutoff - Date.now()) / 1000));
+    const h = Math.floor(left / 3600), clock = `${pad(h % 24)}:${pad(Math.floor(left / 60) % 60)}:${pad(left % 60)}`;
+    const near = s.date === ymd();
+    label = `${SHIFT_NAMES[s.shift]}${near ? '' : ' ' + whenText(s)} chốt sau`;
+    time = h >= 24 ? `${Math.floor(h / 24)} ngày ${clock}` : clock;
+    deliver = `Giao ${s.slots[0].split(' - ')[0]} đến ${s.slots.at(-1).split(' - ')[1]} ${whenText(s)}`;
+  }
+  $$('[data-clock=label]').forEach((el) => { if (el.textContent !== label) el.textContent = label; });
+  $$('[data-clock=time]').forEach((el) => { el.textContent = time; });
+  $$('[data-clock=deliver]').forEach((el) => { el.textContent = deliver; });
+}
+
+function renderHeroPhoto() {
+  const pick = [...shop.products].filter((p) => !blockReason(p) && p.servings === 1).sort((a, b) => b.sold - a.sold)[0];
+  const box = $('#hero-photo');
+  box.hidden = !pick; if (!pick) return;
+  box.dataset.act = 'open-item'; box.dataset.id = pick.id;
+  box.innerHTML = `<img src="${esc(photo(pick.image, 1100, 1000))}" alt="" class="absolute inset-0 w-full h-full object-cover">
+    <span class="absolute left-3 bottom-3 sm:left-5 sm:bottom-5 right-3 sm:right-auto rounded-2xl bg-kem px-3.5 py-2 sm:px-4 sm:py-3 flex items-center justify-between gap-3 sm:gap-5">
+      <span><span class="block text-xs sm:text-sm text-gray-600">Bán chạy nhất ${shifts[0] ? whenText(shifts[0]) : ''}</span><span class="block font-bold text-sm sm:text-base">${esc(pick.name)}</span></span>
+      <span class="font-extrabold sm:text-lg text-cam-nut">${vnd(pick.price)}</span></span>`;
+}
+
+const boxSvg = (full) => `<svg class="hop ${full ? 'day' : ''} w-9 h-7" viewBox="0 0 36 28"><rect x="1.5" y="1.5" width="33" height="25" rx="7"/><path d="M20 2v24M20 14h14" stroke="${full ? '#FFFBF5' : '#D6C7B5'}" stroke-width="2"/></svg>`;
+function renderFreeship() {
+  const need = shop.settings.freeshipMinQty, have = cartView().money.servings, left = need - have;
+  $$('[data-boxes]').forEach((el) => {
+    // Từ 9 suất trở lên thì vẽ thanh tiến trình thay cho từng hộp
+    el.innerHTML = need <= 8 ? Array.from({ length: need }, (_, i) => boxSvg(i < have)).join('')
+      : `<span class="w-full h-3 rounded-full bg-[#EADFD0] overflow-hidden"><span class="block h-full bg-cam" style="width:${Math.min(100, have / need * 100)}%"></span></span>`;
+  });
+  $$('[data-freeship-text]').forEach((el) => {
+    el.textContent = left <= 0 ? `Đủ ${need} suất, đơn này được freeship.` : have ? `Thêm ${left} suất nữa để được freeship nhóm!` : `Gom đủ ${need} suất để được freeship nhóm`;
+  });
+}
+
+function renderCats() {
+  const list = [{ id: 'all', name: 'Tất cả' }, ...CATEGORIES];
+  $('#cats').innerHTML = list.map((c) => `<button data-act="cat" data-id="${c.id}" aria-pressed="${filter.cat === c.id}"
+    class="h-11 px-4 xl:px-3.5 rounded-full whitespace-nowrap font-semibold text-[.95rem] border-[1.5px] ${filter.cat === c.id ? 'bg-muc text-white border-muc' : 'bg-white border-[#E7DCCD] hover:border-cam'}">${c.name}</button>`).join('');
+}
+
+function badgeHtml(p) {
+  const look = { best: 'bg-cam-nut text-white', new: 'bg-la text-white', low: 'bg-white text-red-700' }[p.badge];
+  return look ? `<span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg text-xs font-bold ${look}">${BADGES[p.badge]}</span>` : '';
+}
+
+function renderGrid() {
+  const q = noAccent(filter.q.trim());
+  const list = shop.products
+    .filter((p) => (filter.cat === 'all' || p.category === filter.cat) && (!q || noAccent(p.name + ' ' + p.desc).includes(q)))
+    .map((p) => ({ p, why: blockReason(p) }))
+    .sort((a, b) => Boolean(a.why) - Boolean(b.why)
+      || (filter.cat === 'all' && filter.sort === 'best' && (a.p.category === 'nuoc') - (b.p.category === 'nuoc'))      // cơm lên trước, đồ uống xuống sau
+      || (filter.sort === 'price' ? a.p.price - b.p.price : b.p.sold - a.p.sold));
+
+  $('#menu-title').textContent = shifts[0] ? `Thực đơn ${whenText(shifts[0])}` : 'Thực đơn';
+  $('#menu-note').textContent = `${list.filter((x) => !x.why).length} món đang bán`;
+  $('#grid').innerHTML = list.map(({ p, why }) => {
+    const days = catOf(p.category).daily ? [] : [1, 2, 3, 4, 5].filter((d) => (shop.weekly[d] || []).includes(p.id));
+    const whyText = !p.available ? 'Hết hàng' : days.length ? `Có vào ${days.map((d) => DAY_NAMES[d]).join(', ')}` : 'Chưa xếp lịch bán';
+    return `<article class="group flex flex-col ${why ? 'opacity-60' : ''}">
+      <button data-act="open-item" data-id="${esc(p.id)}" class="relative block aspect-[4/3] rounded-[20px] overflow-hidden bg-cam-nhat" aria-label="Xem ${esc(p.name)}">
+        <img src="${esc(photo(p.image))}" alt="${esc(p.name)}" loading="lazy" width="480" height="360" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${why ? 'grayscale' : ''}">
+        ${why ? '' : badgeHtml(p)}
+      </button>
+      <h3 class="mt-3 font-bold leading-snug sm:text-lg">${esc(p.name)}</h3>
+      <p class="mt-1 text-sm text-gray-600 clamp-2">${esc(p.desc)}</p>
+      ${p.kcal ? `<p class="mt-1 text-sm text-la font-medium">Khoảng ${p.kcal} kcal</p>` : ''}
+      <div class="mt-auto pt-3 flex flex-wrap items-center justify-between gap-1 sm:gap-2">
+        <p class="font-extrabold sm:text-lg leading-tight">${vnd(p.price)}${p.oldPrice > p.price ? ` <s class="block sm:inline text-sm font-normal text-gray-500">${vnd(p.oldPrice)}</s>` : ''}</p>
+        ${why ? `<p class="text-sm font-semibold">${whyText}</p>` : `<button data-act="add" data-id="${esc(p.id)}" class="h-11 px-3 sm:px-4 rounded-xl bg-cam-nut hover:bg-cam-nhan text-white font-bold" aria-label="Thêm ${esc(p.name)} vào giỏ">+ Thêm</button>`}
+      </div>
+    </article>`;
+  }).join('') || `<div class="col-span-full py-14 text-center"><p class="font-bold text-lg">Không tìm thấy món nào</p><p class="text-gray-600 mt-1">Thử từ khóa ngắn hơn hoặc xem tất cả món.</p><button data-act="reset-filter" class="mt-4 h-11 px-5 rounded-xl border-2 border-muc font-bold">Xem tất cả món</button></div>`;
+}
+
+function renderWeek() {
+  const today = new Date().getDay();
+  if (!weekDay) weekDay = shifts[0]?.dayIndex || (today >= 1 && today <= 5 ? today : 1);
+  $('#week-tabs').innerHTML = [1, 2, 3, 4, 5].map((d) => `<button role="tab" data-act="week" data-day="${d}" aria-selected="${d === weekDay}"
+    class="px-2.5 sm:px-6 pt-1 pb-2 -mb-0.5 flex-1 sm:flex-none grid content-end justify-items-center min-h-[3.25rem] whitespace-nowrap font-bold border-b-[3px] ${d === weekDay ? 'border-cam-dam text-cam-nhan' : 'border-transparent text-gray-600 hover:text-muc'}">${d === today ? '<span class="text-xs font-medium">Hôm nay</span>' : ''}<span>${DAY_NAMES[d]}</span></button>`).join('');
+  const list = (shop.weekly[weekDay] || []).map(productOf).filter(Boolean);
+  $('#week-panel').innerHTML = list.map((p) => `<button data-act="open-item" data-id="${esc(p.id)}" class="flex items-center gap-4 py-4 text-left border-b border-[#F0E4D4] hover:text-cam-nhan">
+      <img src="${esc(photo(p.image, 160, 160))}" alt="" loading="lazy" width="64" height="64" class="w-16 h-16 rounded-2xl object-cover bg-cam-nhat">
+      <span class="min-w-0 flex-1"><span class="block font-bold leading-snug">${esc(p.name)}</span><span class="block text-sm text-gray-600">${esc(catOf(p.category).name)}</span></span>
+      <span class="font-bold">${vnd(p.price)}</span></button>`).join('') || '<p class="py-8 text-gray-600">Quán nghỉ bán ngày này.</p>';
+}
+
+function renderReviews() {
+  const isLocal = location.protocol === 'file:' || /^(localhost|127\.|\[::1\])/.test(location.hostname);
+  const real = REVIEWS.filter((r) => r && r.text);
+  const phone = shop.settings.phone.replace(/\D/g, '');
+  const invite = phone ? `<a href="https://zalo.me/${phone}" target="_blank" rel="noopener" class="mt-4 h-11 px-5 rounded-xl border-2 border-muc font-bold inline-flex items-center gap-2">${icon('message-circle')}Nhắn cảm nhận qua Zalo</a>` : '';
+  const card = (r, sample) => `<figure class="border-l-4 ${sample ? 'border-dashed border-gray-300 text-gray-500' : 'border-cam'} pl-4 py-1">
+      <p class="font-bold ${sample ? '' : 'text-cam-nut'}" aria-label="${r.stars} trên 5 sao">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</p>
+      <blockquote class="mt-1.5">${esc(r.text)}</blockquote><figcaption class="mt-2 text-sm"><strong>${esc(r.name)}</strong>${r.info ? ', ' + esc(r.info) : ''}</figcaption></figure>`;
+  if (real.length) $('#reviews').innerHTML = `<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">${real.slice(0, 8).map((r) => card(r)).join('')}</div>`;
+  else if (isLocal) {
+    const s = { name: 'Tên khách', info: 'khóa, khu ở', stars: 5, text: 'Ô mẫu. Dán nhận xét thật của khách vào mảng REVIEWS trong file index.html.' };
+    $('#reviews').innerHTML = `<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">${card(s, 1).repeat(4)}</div><p class="mt-5 text-sm text-gray-600">Chỉ bạn thấy các ô mẫu này khi chạy trên máy. Khách vào web sẽ thấy lời mời góp ý.</p>`;
+  } else $('#reviews').innerHTML = `<p class="text-lg max-w-[60ch]">Quán mới mở nên chưa có nhiều đánh giá. Ăn xong thấy ngon hay chưa ổn, bạn nhắn cho quán biết để sửa nhé.</p>${invite}`;
+}
+
+/* ---------- Modal tùy chỉnh món ---------- */
+function openItem(id, lid) {
+  const p = productOf(id); if (!p) return;
+  const line = lid && cart.find((l) => l.lid === lid);
+  draft = line ? { ...line, toppingIds: [...line.toppingIds] } : { productId: id, qty: 1, riceId: 'vua', toppingIds: [], note: '', forName: '' };
+  const why = blockReason(p), rice = riceOptions(shop), tops = shop.toppings.filter((t) => t.type !== 'rice' && t.available);
+  const quick = ['Không hành', 'Ít cay', 'Nhiều nước mắm'];
+  $('#item-body').innerHTML = `
+    <div class="relative"><img src="${esc(photo(p.image, 900, 500))}" alt="" class="w-full aspect-[9/5] object-cover bg-cam-nhat">
+      <button data-close="item-layer" class="absolute top-3 right-3 w-11 h-11 rounded-xl bg-kem grid place-items-center" aria-label="Đóng">${icon('x')}</button></div>
+    <div class="p-5 grid gap-6">
+      <div><h2 id="item-name" class="text-2xl font-extrabold tracking-tight leading-tight">${esc(p.name)}</h2>
+        <p class="mt-1.5 text-gray-700">${esc(p.desc)}</p>
+        <p class="mt-2 font-bold text-lg">${vnd(p.price)} ${p.kcal ? `<span class="ml-2 text-sm font-medium text-la">Khoảng ${p.kcal} kcal</span>` : ''}</p></div>
+      ${customizable(p) && p.category !== 'combo' ? `<fieldset><legend class="font-bold">Lượng cơm</legend><div class="mt-2 grid grid-cols-3 gap-2">
+        ${rice.map((r) => `<label class="chon px-3 py-2.5 flex-col !items-start !gap-0"><input type="radio" name="rice" value="${r.id}" class="sr-only" ${draft.riceId === r.id ? 'checked' : ''}><span class="font-semibold">${esc(r.name)}</span><span class="text-sm text-gray-600">${r.price ? '+' + vnd(r.price) : r.id === 'vua' ? 'Mặc định' : '-0đ'}</span></label>`).join('')}</div></fieldset>` : ''}
+      ${customizable(p) && tops.length ? `<fieldset><legend class="font-bold">Topping gọi thêm${p.servings > 1 ? ' <span class="font-normal text-gray-600">(tính theo phần)</span>' : ''}</legend><div class="mt-2 grid sm:grid-cols-2 gap-2">
+        ${tops.map((t) => `<label class="chon px-3 py-3"><input type="checkbox" name="topping" value="${esc(t.id)}" ${draft.toppingIds.includes(t.id) ? 'checked' : ''}><span class="flex-1 font-medium">${esc(t.name)}</span><span class="text-sm text-gray-600">+${vnd(t.price)}</span></label>`).join('')}</div></fieldset>` : ''}
+      <div><label class="font-bold" for="item-note">Ghi chú cho bếp</label>
+        <input id="item-note" class="o-nhap mt-2" maxlength="120" placeholder="Không hành, ít cay" value="${esc(draft.note)}">
+        ${customizable(p) ? `<div class="mt-2 flex flex-wrap gap-2">${quick.map((x) => `<button data-act="quick-note" data-text="${x}" class="h-9 px-3 rounded-lg bg-cam-nhat text-cam-nhan text-sm font-semibold">${x}</button>`).join('')}</div>` : ''}</div>
+      ${customizable(p) ? `<div><label class="font-bold" for="item-for">Suất này của ai <span class="font-normal text-gray-600">(khi đặt chung cả phòng)</span></label>
+        <input id="item-for" class="o-nhap mt-2" maxlength="30" placeholder="Tên người ăn, để dễ chia cơm" value="${esc(draft.forName)}"></div>` : ''}
+    </div>`;
+  $('#item-foot').innerHTML = why ? `<p class="w-full h-12 grid place-items-center font-bold text-gray-700">${why}</p>` : `
+    <div class="flex items-center rounded-2xl border-[1.5px] border-[#E7DCCD]">
+      <button data-act="draft-qty" data-d="-1" class="w-12 h-12 grid place-items-center" aria-label="Bớt một">${icon('minus')}</button>
+      <span id="draft-qty" class="w-7 text-center font-bold text-lg" aria-live="polite"></span>
+      <button data-act="draft-qty" data-d="1" class="w-12 h-12 grid place-items-center" aria-label="Thêm một">${icon('plus')}</button></div>
+    <button data-act="save-draft" id="draft-save" class="flex-1 h-12 rounded-2xl bg-cam-nut hover:bg-cam-nhan text-white font-bold px-1 text-sm sm:text-base"></button>`;
+  renderDraftTotal(); openLayer('item-layer'); $('#item-body').scrollTop = 0;
+}
+function renderDraftTotal() {
+  if (!$('#draft-save')) return;
+  const p = productOf(draft.productId), hasRice = customizable(p) && p.category !== 'combo';
+  const unit = p.price + (hasRice ? (riceOptions(shop).find((r) => r.id === draft.riceId)?.price || 0) : 0)
+    + draft.toppingIds.reduce((s, id) => s + (shop.toppings.find((t) => t.id === id)?.price || 0), 0);
+  $('#draft-qty').textContent = draft.qty;
+  $('#draft-save').textContent = `${draft.lid ? 'Lưu thay đổi' : 'Thêm vào giỏ hàng'} - ${vnd(unit * draft.qty)}`;
+}
+function putInCart(item) {
+  const key = (l) => [l.productId, l.riceId, [...l.toppingIds].sort().join('+'), l.note.trim(), l.forName.trim()].join('|');
+  const old = item.lid;
+  if (old) cart = cart.map((l) => (l.lid === old ? item : l));
+  const twin = cart.find((l) => l.lid !== old && key(l) === key(item));    // trùng hệt nhau thì gộp số lượng
+  if (twin) { twin.qty += item.qty; if (old) cart = cart.filter((l) => l.lid !== old); }
+  else if (!old) cart.push({ ...item, lid: uid('l') });
+  saveCart(); renderCart();
+}
+
+/* ---------- Giỏ hàng & đặt hàng ---------- */
+function renderCart() {
+  const { lines, money, count } = cartView();
+  $$('[data-cart=badge]').forEach((el) => { el.hidden = !count; el.textContent = count; });
+  $$('[data-cart=total]').forEach((el) => { el.textContent = vnd(money.subtotal); });
+  $$('[data-cart=count-text]').forEach((el) => { el.textContent = `Xem giỏ hàng, ${count} món`; });
+  $('#bottom-bar').hidden = !count;
+
+  const done = !$('#cart-done').hidden;
+  $('#checkout').hidden = done || !count; $('#cart-main').hidden = done;
+  if (!done) {
+    $('#cart-title').textContent = 'Giỏ hàng';
+    $('#cart-main').innerHTML = !count ? `<div class="py-16 text-center"><div class="flex justify-center gap-1.5">${boxSvg(false).repeat(3)}</div><p class="mt-5 font-bold text-lg">Giỏ hàng đang trống</p><p class="mt-1 text-gray-600">Chọn vài món rồi quay lại đây để đặt.</p><button data-close="cart-layer" class="mt-5 h-12 px-6 rounded-2xl bg-cam-nut text-white font-bold">Xem thực đơn</button></div>` : `
+      <div class="my-4 rounded-2xl p-4 ${money.autoFreeship ? 'bg-la-nhat' : 'bg-cam-nhat'}"><div class="flex flex-wrap gap-1.5" data-boxes></div><p class="mt-2 font-semibold" data-freeship-text></p></div>
+      <ul>${lines.map((l) => `<li class="py-4 border-b border-[#F0E4D4] flex gap-3.5">
+        <img src="${esc(photo(l.p?.image, 160, 160))}" alt="" width="64" height="64" class="w-16 h-16 rounded-2xl object-cover bg-cam-nhat ${l.blocked ? 'grayscale' : ''}">
+        <div class="flex-1 min-w-0">
+          <div class="flex justify-between gap-3"><p class="font-bold leading-snug">${esc(l.p?.name || 'Món đã ngừng bán')}</p><p class="font-bold shrink-0">${vnd(l.unitPrice * l.qty)}</p></div>
+          ${l.blocked ? `<p class="text-sm font-semibold text-red-700">${l.blocked}. Hãy xóa món này để đặt tiếp.</p>` : ''}
+          <p class="text-sm text-gray-600">${[l.rice && l.rice.id !== 'vua' && l.rice.name, ...l.tops.map((t) => t.name)].filter(Boolean).map(esc).join(', ')}</p>
+          ${l.note ? `<p class="text-sm text-gray-600">Ghi chú: ${esc(l.note)}</p>` : ''}${l.forName ? `<p class="text-sm text-gray-600">Của ${esc(l.forName)}</p>` : ''}
+          <div class="mt-2 flex items-center gap-1">
+            <button data-act="qty" data-lid="${l.lid}" data-d="-1" class="w-10 h-10 rounded-xl border-[1.5px] border-[#E7DCCD] bg-white grid place-items-center" aria-label="Bớt một ${esc(l.p?.name)}">${icon('minus', 'w-4 h-4')}</button>
+            <span class="w-8 text-center font-bold">${l.qty}</span>
+            <button data-act="qty" data-lid="${l.lid}" data-d="1" class="w-10 h-10 rounded-xl border-[1.5px] border-[#E7DCCD] bg-white grid place-items-center" aria-label="Thêm một ${esc(l.p?.name)}">${icon('plus', 'w-4 h-4')}</button>
+            ${l.p ? `<button data-act="edit-line" data-lid="${l.lid}" class="ml-auto h-10 px-3 rounded-xl font-semibold text-sm hover:bg-cam-nhat">Sửa</button>` : '<span class="ml-auto"></span>'}
+            <button data-act="remove" data-lid="${l.lid}" class="w-10 h-10 rounded-xl grid place-items-center hover:bg-cam-nhat" aria-label="Xóa ${esc(l.p?.name || 'món này')}">${icon('trash-2', 'w-4 h-4')}</button>
+          </div></div></li>`).join('')}</ul>
+      <div class="py-5"><label class="font-bold text-lg" for="voucher">Mã giảm giá</label>
+        <div class="mt-2 flex gap-2"><input id="voucher" class="o-nhap uppercase" placeholder="Nhập mã" maxlength="20" autocomplete="off" value="${esc(voucherCode)}">
+          ${voucherCode ? '<button data-act="drop-voucher" class="px-4 rounded-[14px] border-2 border-muc font-bold whitespace-nowrap">Bỏ mã</button>' : '<button data-act="use-voucher" class="px-5 rounded-[14px] bg-muc text-white font-bold whitespace-nowrap">Áp dụng</button>'}</div>
+        ${voucherCode ? (money.voucherError ? `<p class="mt-2 text-sm text-red-700 font-medium">${esc(money.voucherError)}</p>` : `<p class="mt-2 text-sm text-la font-semibold">Đã giảm ${vnd(money.discount + money.shipDiscount)} với mã ${esc(voucherCode)}.</p>`)
+          : `<div class="mt-2 flex flex-wrap gap-2">${shop.vouchers.filter((v) => v.active).slice(0, 4).map((v) => `<button data-act="use-voucher" data-code="${esc(v.code)}" class="px-3 py-2 rounded-lg border-[1.5px] border-dashed border-cam-dam text-left text-sm bg-white"><strong>${esc(v.code)}</strong> <span class="text-gray-600">${esc(v.desc)}</span></button>`).join('')}</div>`}</div>`;
+  }
+  renderFreeship(); renderSlots(); renderQr();
+  $('#cart-foot').hidden = done || !count;
+  if (!done && count) {
+    const blocked = lines.some((l) => l.blocked), stop = !shop.settings.isOpen ? 'Quán đang tạm ngưng nhận đơn' : !shifts.length ? 'Chưa có ca giao nào mở' : blocked ? 'Xóa món không đặt được để tiếp tục' : '';
+    const row = (a, b, cls = '') => `<div class="flex justify-between ${cls}"><dt>${a}</dt><dd>${b}</dd></div>`;
+    $('#cart-foot').innerHTML = `<dl class="text-sm grid gap-1">
+        ${row('Tiền món', vnd(money.subtotal))}
+        ${row('Phí ship', money.shipFee ? vnd(money.shipFee) : 'Freeship', money.shipFee ? '' : 'text-la font-semibold')}
+        ${money.discount + money.shipDiscount ? row(`Mã ${esc(voucherCode)}`, '-' + vnd(money.discount + money.shipDiscount), 'text-la font-semibold') : ''}
+        ${row('Tổng cộng', vnd(money.total), 'text-lg font-extrabold')}</dl>
+      <button data-act="place" ${stop ? 'disabled' : ''} class="mt-3 w-full h-14 rounded-2xl font-bold text-lg ${stop ? 'bg-gray-200 text-gray-600 !text-base' : 'bg-cam-nut hover:bg-cam-nhan text-white'}">${stop || 'Đặt hàng'}</button>`;
+  }
+}
+
+function renderSlots() {
+  const valid = shifts.flatMap((s) => s.slots.map((x) => `${s.shift}|${x}`));
+  if (!valid.includes(chosenSlot)) chosenSlot = '';
+  $('#slots').innerHTML = shifts.map((s) => `<div><p class="text-sm font-medium text-gray-700">${SHIFT_NAMES[s.shift]} ${whenText(s)}</p>
+    <div class="mt-1.5 grid grid-cols-3 gap-2">${s.slots.map((x) => `<label class="chon px-1 py-3 justify-center"><input type="radio" name="slot" value="${s.shift}|${esc(x)}" class="sr-only" ${chosenSlot === `${s.shift}|${x}` ? 'checked' : ''}><span class="font-semibold text-sm whitespace-nowrap">${esc(x)}</span></label>`).join('')}</div></div>`).join('') || '<p class="text-gray-600">Chưa có ca giao nào mở.</p>';
+}
+
+const cleanPhone = (s) => s.replace(/[\s.\-()]/g, '').replace(/^\+?84(?=\d{9}$)/, '0');
+
+// Khung QR: có số tài khoản thì là VietQR thật, chưa có thì là mã minh họa quét không ra tiền
+function qrCard(total, phone) {
+  const s = shop.settings, real = hasBank(s);
+  const text = real ? vietQrPayload({ bankBin: s.bankBin, bankAccount: s.bankAccount, amount: total, content: phone }) : `QR minh hoa ${s.brand} - ${total} - ${phone}`;
+  const row = (a, b) => `<div><dt class="text-gray-600">${a}</dt><dd class="font-bold break-words">${b}</dd></div>`;
+  return `<div class="rounded-2xl bg-white border-[1.5px] border-[#E7DCCD] p-4 flex gap-4 items-center">
+    <div class="relative w-36 shrink-0 [&_svg]:w-full [&_svg]:h-auto">${qrSvg(text)}${real ? '' : '<span class="absolute inset-x-0 top-1/2 -translate-y-1/2 mx-auto w-fit bg-muc text-white text-xs font-bold px-2 py-1 rounded">Mã minh họa</span>'}</div>
+    <dl class="text-sm grid gap-1.5 min-w-0">
+      ${row('Số tiền', vnd(total))}${row('Nội dung', esc(phone))}
+      ${real ? row(esc(BANKS[s.bankBin]), esc(s.bankAccount) + (s.bankOwner ? '<br>' + esc(s.bankOwner) : '')) : '<p class="text-gray-600">Quán chưa cập nhật tài khoản nhận tiền. Bạn chọn COD hoặc hỏi quán qua Zalo nhé.</p>'}
+    </dl></div>`;
+}
+function renderQr() {
+  const f = $('#checkout'), box = $('#qr-box');
+  if (f.pay.value !== 'qr' || !cart.length) { box.innerHTML = ''; return; }
+  const phone = cleanPhone(f.phone.value);
+  box.innerHTML = /^0\d{9}$/.test(phone) ? qrCard(cartView().money.total, phone) : '<p class="text-sm text-gray-700">Nhập số điện thoại ở trên để hiện mã QR, vì nội dung chuyển khoản là số của bạn.</p>';
+}
+
+function readForm() {
+  const f = $('#checkout'), one = (n) => f[n].value.replace(/\s+/g, ' ').trim();
+  const c = { name: one('name'), phone: cleanPhone(f.phone.value), address: one('address') };
+  const errors = {
+    name: c.name.length < 2 ? 'Nhập tên để shipper gọi.' : '',
+    phone: /^0\d{9}$/.test(c.phone) ? '' : 'Số điện thoại gồm 10 số, bắt đầu bằng 0.',
+    address: c.address.length < 5 ? 'Ghi rõ tòa nhà, số phòng hoặc số nhà.' : '',
+    slot: chosenSlot ? '' : 'Chọn khung giờ nhận cơm.',
+  };
+  return { customer: c, note: one('note'), pay: f.pay.value, errors };
+}
+function showErrors(errors) {
+  Object.entries(errors).forEach(([k, msg]) => {
+    $(`[data-err=${k}]`).textContent = msg;
+    if ($('#checkout')[k]?.setAttribute) $('#checkout')[k].setAttribute('aria-invalid', Boolean(msg));
+  });
+  const first = Object.keys(errors).find((k) => errors[k]);
+  if (first) { const el = first === 'slot' ? $('#slots input') : $('#checkout')[first]; el?.focus(); el?.closest('label, fieldset')?.scrollIntoView({ block: 'center' }); }
+  return !first;
+}
+
+function placeOrder() {
+  loadShop();                                        // lấy giá và tình trạng món mới nhất trước khi chốt
+  const view = cartView(), { customer, note, pay, errors } = readForm();
+  if (!view.count) return;
+  if (!shop.settings.isOpen || view.lines.some((l) => l.blocked)) { renderAll(); toast('Có món vừa thay đổi, bạn xem lại giỏ hàng nhé.', 'error'); return; }
+  if (!showErrors(errors)) return;
+  const [shift, slot] = chosenSlot.split('|'), when = shifts.find((s) => s.shift === shift);
+  if (!when) { renderAll(); toast('Ca này vừa chốt đơn, chọn khung giờ khác nhé.', 'error'); return; }
+  const m = view.money, now = new Date(), used = voucherCode && !m.voucherError;
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const order = {
+    id: `CN${pad(now.getDate())}${pad(now.getMonth() + 1)}-${Array.from({ length: 5 }, () => chars[Math.floor(Math.random() * chars.length)]).join('')}`,
+    createdAt: now.toISOString(), deliveryDate: when.date, shift, slot, customer, note,
+    items: view.lines.map((l) => ({ productId: l.productId, name: l.p.name, category: l.p.category, servings: l.p.servings, qty: l.qty, basePrice: l.p.price, unitPrice: l.unitPrice,
+      rice: l.rice && { id: l.rice.id, name: l.rice.name, price: l.rice.price }, toppings: l.tops.map((t) => ({ id: t.id, name: t.name, price: t.price })), note: l.note, forName: l.forName })),
+    subtotal: m.subtotal, shipFee: m.shipFee, voucherCode: used ? voucherCode : '', discount: m.discount, shipDiscount: m.shipDiscount, total: m.total,
+    paymentMethod: pay, moneyReceived: false, status: 'pending', source: 'web',
+  };
+  if (!DB.set(KEYS.orders, [order, ...DB.get(KEYS.orders, [])])) { toast('Trình duyệt không cho lưu đơn. Tắt chế độ ẩn danh rồi thử lại.', 'error'); return; }
+  DB.set(KEYS.myOrders, [order.id, ...DB.get(KEYS.myOrders, [])].slice(0, 30));
+  DB.set(KEYS.customer, customer);
+  cart = []; voucherCode = ''; saveCart();
+  showDone(order); renderAll();
+}
+
+function showDone(o) {
+  const phone = shop.settings.phone.replace(/\D/g, ''), text = orderToText(o, shop.settings.brand);
+  const mess = shop.settings.fanpage.match(/facebook\.com\/([\w.]+)/)?.[1];
+  $('#cart-title').textContent = 'Đặt hàng thành công';
+  const box = $('#cart-done'); box.hidden = false;
+  box.innerHTML = `<p>Mã đơn của bạn</p><p class="text-3xl font-extrabold tracking-tight">${o.id}</p>
+    <p class="mt-1 text-gray-700">Nhận ${o.slot}, ${SHIFT_NAMES[o.shift].toLowerCase()} ${dmy(o.deliveryDate)}. Tổng ${vnd(o.total)}.</p>
+    <div class="mt-5 rounded-2xl bg-cam-nhat p-4"><p class="font-bold text-lg">Còn một bước: gửi đơn cho quán</p>
+      <p class="mt-1">Quán chỉ bắt đầu nấu khi nhận được tin nhắn này. Bấm nút để chép đơn, rồi dán vào khung chat.</p>
+      <div class="mt-3 grid gap-2">
+        <button data-act="send-zalo" data-id="${o.id}" class="h-12 rounded-2xl bg-cam-nut hover:bg-cam-nhan text-white font-bold flex items-center justify-center gap-2">${icon(phone ? 'message-circle' : 'copy')}${phone ? 'Copy và mở Zalo quán' : 'Copy gửi Zalo cho quán'}</button>
+        ${phone ? `<button data-act="copy-order" data-id="${o.id}" class="h-11 rounded-2xl border-2 border-muc font-bold">Chỉ copy nội dung</button>` : ''}
+        ${mess ? `<a href="https://m.me/${esc(mess)}" target="_blank" rel="noopener" class="h-11 rounded-2xl border-2 border-muc font-bold grid place-items-center">Mở Messenger</a>` : ''}
+      </div></div>
+    ${o.paymentMethod === 'qr' ? `<div class="mt-5"><p class="font-bold mb-2">Quét mã để chuyển khoản</p>${qrCard(o.total, o.customer.phone)}</div>` : ''}
+    <details class="mt-5"><summary class="font-semibold cursor-pointer">Xem nội dung sẽ gửi</summary><pre class="mt-2 whitespace-pre-wrap font-sans text-sm bg-white border border-[#E7DCCD] rounded-2xl p-4">${esc(text)}</pre></details>
+    <button data-act="new-order" class="mt-6 w-full h-12 rounded-2xl border-2 border-muc font-bold">Đặt thêm đơn khác</button>`;
+  $('#cart-scroll').scrollTop = 0;
+}
+
+function renderMyOrders() {
+  const all = DB.get(KEYS.orders, []), list = DB.get(KEYS.myOrders, []).map((id) => all.find((o) => o.id === id)).filter(Boolean);
+  $('#orders-body').innerHTML = list.map((o) => `<article class="pb-5 mb-5 border-b border-[#F0E4D4]">
+      <div class="flex justify-between gap-3"><p class="font-extrabold">${esc(o.id)}</p><p class="font-bold ${o.status === 'cancelled' ? 'text-red-700' : 'text-la'}">${STATUSES[o.status]}</p></div>
+      <p class="text-sm text-gray-600">${dmy(o.deliveryDate)}, ${esc(o.slot)}</p>
+      <ul class="mt-2">${o.items.map((i) => `<li>${i.qty} x ${esc(i.name)}</li>`).join('')}</ul>
+      <p class="mt-1 font-bold">${vnd(o.total)}</p>
+      <div class="mt-3 flex gap-2"><button data-act="reorder" data-id="${esc(o.id)}" class="h-11 px-4 rounded-xl bg-cam-nut text-white font-bold">Đặt lại</button>
+        <button data-act="copy-order" data-id="${esc(o.id)}" class="h-11 px-4 rounded-xl border-2 border-muc font-bold">Copy gửi Zalo</button></div></article>`).join('')
+    || '<p class="py-10 text-center text-gray-600">Bạn chưa đặt đơn nào trên máy này.</p>';
+}
+
+function renderAll() {
+  renderShopInfo(); renderHeroPhoto(); renderCats(); renderGrid(); renderWeek(); renderReviews(); renderCart(); tick();
+}
+
+/* ==========================================================================
+   5. XỬ LÝ THAO TÁC
+   ========================================================================== */
+const orderById = (id) => DB.get(KEYS.orders, []).find((o) => o.id === id);
+
+const actions = {
+  'open-cart': () => { if ($('#cart-done').hidden === false && cart.length) $('#cart-done').hidden = true; renderCart(); openLayer('cart-layer'); },
+  'my-orders': () => { renderMyOrders(); openLayer('orders-layer'); },
+  cat: (el) => { filter.cat = el.dataset.id; renderCats(); renderGrid(); $(`#cats [data-id=${filter.cat}]`).focus({ preventScroll: true }); },
+  'reset-filter': () => { filter = { ...filter, cat: 'all', q: '' }; $('#search').value = ''; renderCats(); renderGrid(); },
+  week: (el) => { weekDay = Number(el.dataset.day); renderWeek(); $(`#week-tabs [data-day="${weekDay}"]`).focus({ preventScroll: true }); },
+  'open-item': (el) => openItem(el.dataset.id),
+  add: (el) => {                                   // đồ uống thêm thẳng vào giỏ, món cơm mở modal tùy chỉnh
+    const p = productOf(el.dataset.id);
+    if (customizable(p)) { openItem(p.id); return; }
+    putInCart({ productId: p.id, qty: 1, riceId: 'vua', toppingIds: [], note: '', forName: '' });
+    toast(`Đã thêm ${p.name} vào giỏ`);
+  },
+  'quick-note': (el) => { const i = $('#item-note'), has = i.value.split(',').map((x) => x.trim()).filter(Boolean); if (!has.includes(el.dataset.text)) i.value = [...has, el.dataset.text].join(', '); },
+  'draft-qty': (el) => { draft.qty = Math.min(50, Math.max(1, draft.qty + Number(el.dataset.d))); renderDraftTotal(); },
+  'save-draft': () => {
+    draft.note = $('#item-note').value.replace(/\s+/g, ' ').trim(); draft.forName = ($('#item-for')?.value || '').replace(/\s+/g, ' ').trim();
+    const name = productOf(draft.productId).name, edit = Boolean(draft.lid);
+    putInCart(draft); closeLayer('item-layer'); toast(edit ? `Đã lưu ${name}` : `Đã thêm ${name} vào giỏ`);
+  },
+  qty: (el) => {
+    const l = cart.find((x) => x.lid === el.dataset.lid); if (!l) return;
+    l.qty = Math.min(50, l.qty + Number(el.dataset.d));
+    if (l.qty < 1) cart = cart.filter((x) => x !== l);
+    saveCart(); renderCart(); $(`[data-act=qty][data-lid="${el.dataset.lid}"][data-d="${el.dataset.d}"]`)?.focus();
+  },
+  'edit-line': (el) => { const l = cart.find((x) => x.lid === el.dataset.lid); openItem(l.productId, l.lid); },
+  remove: (el) => { cart = cart.filter((x) => x.lid !== el.dataset.lid); saveCart(); renderCart(); toast('Đã xóa món khỏi giỏ', 'info'); },
+  'use-voucher': (el) => {
+    const code = (el.dataset.code || $('#voucher').value).trim().toUpperCase();
+    if (!code) { toast('Nhập mã giảm giá trước đã.', 'error'); return; }
+    voucherCode = code; const { money } = cartView();
+    if (money.voucherError) { voucherCode = ''; renderCart(); $('#voucher').value = code; toast(money.voucherError, 'error'); }
+    else { renderCart(); toast(`Đã áp dụng mã ${code}`); }
+  },
+  'drop-voucher': () => { voucherCode = ''; renderCart(); },
+  place: placeOrder,
+  'send-zalo': async (el) => {
+    const ok = await copyText(orderToText(orderById(el.dataset.id), shop.settings.brand)), phone = shop.settings.phone.replace(/\D/g, '');
+    toast(ok ? 'Đã copy đơn, dán vào khung chat Zalo nhé' : 'Không copy được, bạn mở "Xem nội dung sẽ gửi" và copy tay.', ok ? 'ok' : 'error');
+    if (phone) window.open(`https://zalo.me/${phone}`, '_blank', 'noopener');
+  },
+  'copy-order': async (el) => { const ok = await copyText(orderToText(orderById(el.dataset.id), shop.settings.brand)); toast(ok ? 'Đã copy nội dung đơn' : 'Không copy được trên trình duyệt này.', ok ? 'ok' : 'error'); },
+  'new-order': () => { $('#cart-done').hidden = true; renderCart(); closeLayer('cart-layer'); $('#thuc-don').scrollIntoView(); },
+  reorder: (el) => {
+    const items = orderById(el.dataset.id).items.filter((i) => productOf(i.productId));
+    items.forEach((i) => putInCart({ productId: i.productId, qty: i.qty, riceId: i.rice?.id || 'vua', toppingIds: i.toppings.map((t) => t.id), note: i.note || '', forName: i.forName || '' }));
+    $('#cart-done').hidden = true; closeLayer('orders-layer'); renderCart(); openLayer('cart-layer');
+    toast(items.length ? 'Đã đưa món cũ vào giỏ' : 'Các món này đã ngừng bán.', items.length ? 'ok' : 'error');
+  },
+};
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (el && actions[el.dataset.act]) actions[el.dataset.act](el, e);
+});
+$('#search').addEventListener('input', (e) => { filter.q = e.target.value; renderGrid(); });
+$('#sort').addEventListener('change', (e) => { filter.sort = e.target.value; renderGrid(); });
+$('#item-body').addEventListener('change', (e) => {
+  if (e.target.name === 'rice') draft.riceId = e.target.value;
+  if (e.target.name === 'topping') draft.toppingIds = $$('#item-body [name=topping]:checked').map((x) => x.value);
+  renderDraftTotal();
+});
+$('#checkout').addEventListener('change', (e) => {
+  if (e.target.name === 'slot') { chosenSlot = e.target.value; $('[data-err=slot]').textContent = ''; }
+  if (e.target.name === 'pay' || e.target.name === 'phone') renderQr();
+});
+$('#checkout').addEventListener('input', (e) => {
+  const err = $(`[data-err=${e.target.name}]`); if (err?.textContent) { err.textContent = ''; e.target.removeAttribute('aria-invalid'); }
+  if (e.target.name === 'phone') renderQr();
+});
+$('#checkout').addEventListener('submit', (e) => { e.preventDefault(); placeOrder(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'voucher') { e.preventDefault(); actions['use-voucher']({ dataset: {} }); } });
+$('#cart-layer').addEventListener('layer:closed', () => { if (!$('#cart-done').hidden) { $('#cart-done').hidden = true; renderCart(); } });
+// Ảnh hỏng thì thay bằng hình hộp cơm (lỗi ảnh không nổi bọt nên phải bắt ở pha capture)
+document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG' && e.target.src !== NO_IMAGE) e.target.src = NO_IMAGE; }, true);
+// Admin đổi giá, tắt món, đổi trạng thái đơn ở tab khác: trang này cập nhật ngay
+window.addEventListener('storage', (e) => {
+  if (!e.key || !e.key.startsWith('comhop_')) return;
+  if (e.key === KEYS.cart) cart = DB.get(KEYS.cart, []);
+  loadShop(); renderAll();
+  if (e.key === KEYS.orders && layers.some((l) => l.el.id === 'orders-layer')) renderMyOrders();
+});
+
+/* ==========================================================================
+   6. KHỞI ĐỘNG
+   ========================================================================== */
+hydrateIcons(); loadShop();
+Object.entries(DB.get(KEYS.customer, {})).forEach(([k, v]) => { if ($('#checkout')[k]) $('#checkout')[k].value = v; });
+renderAll();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>

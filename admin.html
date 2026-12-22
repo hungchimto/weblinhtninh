@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Quản trị | Cơm nhà HUST</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231F2937'/%3E%3Cg fill='%23F97316'%3E%3Crect x='6' y='8' width='11' height='16' rx='3.5'/%3E%3Crect x='19' y='8' width='7' height='7' rx='2.5'/%3E%3Crect x='19' y='17' width='7' height='7' rx='2.5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'] },
+        colors: {
+          cam: { nhat: '#FFEDD5', DEFAULT: '#F97316', dam: '#EA580C', nut: '#CC4A0B', nhan: '#B23E07' },
+          nen: '#F3F4F6', muc: '#1F2937', vien: '#E5E7EB',
+        },
+      },
+    },
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+  [hidden] { display: none !important; }
+  body { font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 3px solid #1F2937; outline-offset: 2px; }
+  .no-bar { scrollbar-width: none; } .no-bar::-webkit-scrollbar { display: none; }
+  .the { min-width: 0; background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; }
+  .nut { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; height: 2.6rem; padding: 0 1rem; border-radius: 10px; font-weight: 600; font-size: .925rem; white-space: nowrap; border: 1px solid #D1D5DB; background: #fff; }
+  .nut:hover { background: #F9FAFB; border-color: #9CA3AF; }
+  .nut.chinh { background: #CC4A0B; border-color: #CC4A0B; color: #fff; } .nut.chinh:hover { background: #B23E07; }
+  .nut.xoa { background: #B91C1C; border-color: #B91C1C; color: #fff; }
+  .nut.vuong { width: 2.6rem; padding: 0; }
+  .nhap { width: 100%; height: 2.6rem; border: 1px solid #D1D5DB; border-radius: 10px; background: #fff; padding: 0 .75rem; font-size: .95rem; }
+  @media (max-width: 767px) { .nhap { font-size: 1rem; } }      /* dưới 16px thì iPhone tự phóng to khi gõ */
+  textarea.nhap { height: auto; padding: .6rem .75rem; }
+  .nhap:focus { outline: none; border-color: #CC4A0B; box-shadow: 0 0 0 3px #FFEDD5; }
+  .nhan { display: block; font-size: .875rem; font-weight: 600; margin-bottom: .3rem; }
+  .goi-y { font-size: .825rem; color: #6B7280; margin-top: .25rem; }
+
+  /* Bảng: trên điện thoại mỗi dòng biến thành một thẻ */
+  .bang { width: 100%; font-size: .925rem; border-collapse: collapse; }
+  .bang th { text-align: left; font-weight: 600; color: #4B5563; font-size: .85rem; padding: .7rem .9rem; border-bottom: 1px solid #E5E7EB; white-space: nowrap; }
+  .bang td { padding: .8rem .9rem; border-bottom: 1px solid #F0F1F3; vertical-align: top; }
+  .bang tr:last-child td { border-bottom: 0; } .bang .so { text-align: right; white-space: nowrap; }
+  .bang.gon th, .bang.gon td { padding-left: .55rem; padding-right: .55rem; } .bang.gon :is(th, td):first-child { padding-left: 1.25rem; } .bang.gon :is(th, td):last-child { padding-right: 1.25rem; }
+  .bang tfoot td { font-weight: 700; border-top: 2px solid #E5E7EB; }
+  @media (max-width: 767px) {
+    .bang.the-hoa thead { display: none; }
+    .bang.the-hoa tr { display: block; padding: .9rem 1rem; border-bottom: 1px solid #E5E7EB; }
+    .bang.the-hoa td { display: block; padding: .2rem 0; border: 0; text-align: left; white-space: normal; }
+    .bang.the-hoa td[data-nhan] { display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+    .bang.the-hoa td[data-nhan]::before { content: attr(data-nhan); color: #6B7280; font-size: .85rem; }
+  }
+
+  /* Công tắc gạt */
+  .gat { position: relative; display: inline-block; width: 2.9rem; height: 1.65rem; flex-shrink: 0; }
+  .gat input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 1; margin: 0; }
+  .gat span { position: absolute; inset: 0; border-radius: 99px; background: #9CA3AF; transition: background .18s; }
+  .gat span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 1.27rem; height: 1.27rem; border-radius: 50%; background: #fff; transition: transform .18s; }
+  .gat input:checked + span { background: #15803D; } .gat input:checked + span::after { transform: translateX(1.25rem); }
+  .gat input:focus-visible + span { outline: 3px solid #1F2937; outline-offset: 2px; }
+
+  .loc { height: 2.4rem; padding: 0 .9rem; border-radius: 10px; font-weight: 600; font-size: .9rem; white-space: nowrap; color: #4B5563; }
+  .loc[aria-pressed=true] { background: #1F2937; color: #fff; } .loc:not([aria-pressed=true]):hover { background: #E5E7EB; }
+  .tt { height: 2.4rem; border-radius: 10px; padding: 0 .6rem; font-weight: 600; font-size: .9rem; border: 1px solid; }
+  .tt-pending { background: #FEF3C7; border-color: #F59E0B; color: #78350F; } .tt-cooking { background: #FFEDD5; border-color: #F97316; color: #7C2D12; }
+  .tt-delivering { background: #DBEAFE; border-color: #60A5FA; color: #1E3A8A; } .tt-done { background: #DCFCE7; border-color: #4ADE80; color: #14532D; }
+  .tt-cancelled { background: #F3F4F6; border-color: #9CA3AF; color: #4B5563; }
+
+  /* Lớp phủ */
+  .layer { position: fixed; inset: 0; z-index: 50; visibility: hidden; transition: visibility 0s .2s; }
+  .layer.open { visibility: visible; transition-delay: 0s; }
+  .layer > .nen-mo { position: absolute; inset: 0; background: rgba(31, 41, 55, .55); opacity: 0; transition: opacity .18s; } .layer.open > .nen-mo { opacity: 1; }
+  .hop-thoai { position: absolute; inset: auto 0 0; margin: auto; max-height: 92dvh; background: #fff; border-radius: 20px 20px 0 0; display: flex; flex-direction: column; overflow: hidden; transform: translateY(30px); opacity: 0; transition: transform .2s, opacity .2s; }
+  .hop-thoai:focus { outline: none; } .layer.open .hop-thoai { transform: none; opacity: 1; }
+  @media (min-width: 640px) { .hop-thoai { inset: 0; height: fit-content; border-radius: 18px; } }
+  #confirm-layer { z-index: 60; }
+
+  #toasts { position: fixed; z-index: 80; right: 1rem; bottom: 1rem; display: grid; gap: .5rem; justify-items: end; pointer-events: none; }
+  .toast { display: flex; gap: .6rem; align-items: center; max-width: min(24rem, calc(100vw - 2rem)); padding: .75rem 1rem; border-radius: 12px; background: #fff; font-weight: 500; font-size: .925rem; border: 1px solid #D1D5DB; box-shadow: 0 10px 28px -10px rgba(31, 41, 55, .35); animation: vao .22s; }
+  .toast.out { opacity: 0; transition: opacity .25s; }
+  @keyframes vao { from { transform: translateY(14px); opacity: 0; } }
+  @media (max-width: 1023px) { #sidebar { transform: translateX(-100%); visibility: hidden; transition: transform .22s, visibility 0s .22s; } #sidebar.open { transform: none; visibility: visible; transition: transform .22s; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; } }
+  @media print { #app, #toasts, #confirm-layer, #modal-layer .khong-in, #modal-layer .nen-mo { display: none !important; } #modal-layer { position: static; } #modal-layer .hop-thoai, #modal-layer .hop-thoai > div { position: static; max-height: none; max-width: none; overflow: visible; height: auto; } }
+</style>
+</head>
+<body class="bg-nen text-muc font-sans antialiased">
+
+<!-- ============ MÀN HÌNH KHỞI TẠO (khi localStorage còn trống) ============ -->
+<div id="setup" hidden class="min-h-screen grid place-items-center p-5">
+  <div class="the p-7 sm:p-10 max-w-xl">
+    <h1 class="text-2xl font-extrabold tracking-tight">Trình duyệt này chưa có dữ liệu quán</h1>
+    <p class="mt-2 text-gray-600">Chọn một cách để bắt đầu. Sau này bạn vẫn xóa hoặc nhập lại được trong Cài đặt cửa hàng.</p>
+    <div class="mt-6 grid gap-3">
+      <button data-act="seed-full" class="nut chinh !h-12">Khởi tạo dữ liệu mẫu</button>
+      <p class="goi-y !mt-0 mb-2">Có thực đơn, mã giảm giá, đơn hàng và khoản chi của 4 tuần để bạn bấm thử.</p>
+      <button data-act="seed-menu" class="nut !h-12">Chỉ lấy thực đơn, chưa có đơn nào</button>
+      <button data-act="import-json" class="nut !h-12">Nhập file sao lưu (JSON)</button>
+    </div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <!-- ============ SIDEBAR ============ -->
+  <div id="side-back" data-act="toggle-side" hidden class="fixed inset-0 z-30 bg-muc/50 lg:hidden"></div>
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-vien flex flex-col">
+    <div class="h-16 px-5 flex items-center gap-2.5 border-b border-vien">
+      <svg class="w-9 h-9 shrink-0" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#F97316"/><g fill="#fff"><rect x="6" y="8" width="11" height="16" rx="3.5"/><rect x="19" y="8" width="7" height="7" rx="2.5"/><rect x="19" y="17" width="7" height="7" rx="2.5"/></g></svg>
+      <span class="leading-tight min-w-0"><span id="side-brand" class="block font-extrabold truncate"></span><span class="block text-xs text-gray-500">Trang quản trị</span></span>
+    </div>
+    <nav id="nav" class="p-3 grid gap-1 overflow-y-auto" aria-label="Các mục quản trị"></nav>
+  </aside>
+
+  <div class="lg:pl-64">
+    <!-- ============ TOPBAR ============ -->
+    <header class="sticky top-0 z-20 bg-white border-b border-vien h-16 px-4 lg:px-7 flex items-center gap-3">
+      <button data-act="toggle-side" class="lg:hidden nut vuong" aria-label="Mở menu"><span data-icon="menu"></span></button>
+      <h1 id="page-title" class="font-extrabold sm:text-lg lg:text-xl tracking-tight truncate mr-auto"></h1>
+      <label class="flex items-center gap-2.5 cursor-pointer"><span id="open-label" class="text-sm font-semibold hidden sm:inline"></span>
+        <span class="gat"><input id="open-toggle" type="checkbox" aria-label="Nhận đơn"><span></span></span></label>
+      <a href="index.html" target="_blank" class="nut"><span data-icon="external-link" class="w-4 h-4"></span><span class="hidden md:inline">Xem trang khách hàng</span></a>
+    </header>
+    <main id="page" class="p-4 lg:p-7 max-w-[1500px]"></main>
+  </div>
+</div>
+
+<!-- Modal dùng chung cho mọi biểu mẫu -->
+<div id="modal-layer" class="layer" inert>
+  <div class="nen-mo" data-close="modal-layer"></div>
+  <div id="modal" class="hop-thoai w-full sm:max-w-2xl" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1"></div>
+</div>
+<!-- Modal xác nhận xóa -->
+<div id="confirm-layer" class="layer" inert>
+  <div class="nen-mo" data-close="confirm-layer"></div>
+  <div class="hop-thoai w-full sm:max-w-md p-6" role="dialog" aria-modal="true" aria-labelledby="confirm-title" tabindex="-1">
+    <h2 id="confirm-title" class="text-lg font-extrabold"></h2><p id="confirm-text" class="mt-2 text-gray-600"></p>
+    <div class="mt-6 flex justify-end gap-2"><button class="nut" data-close="confirm-layer" data-autofocus>Giữ lại</button><button id="confirm-yes" class="nut xoa"></button></div>
+  </div>
+</div>
+<input id="file-json" type="file" accept=".json,application/json" hidden>
+<input id="file-html" type="file" accept=".html,text/html" hidden>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+/* ==========================================================================
+   1. DỮ LIỆU MẪU
+   Chỉ dùng một lần khi bấm "Khởi tạo dữ liệu mẫu". Sau đó mọi thứ sửa trên giao diện.
+   cost = giá vốn mỗi suất (null = chưa nhập, sẽ ước tính theo % trong Cài đặt).
+   ========================================================================== */
+const SEED = {
+  SETTINGS: {
+    brand: "Cơm nhà HUST",
+    slogan: "Cơm nóng hổi - Giao tận phòng",
+    phone: "",
+    fanpage: "",
+    address: "Khu vực Đại học Bách khoa Hà Nội",
+    areas: ["KTX Bách khoa","Tạ Quang Bửu","Trần Đại Nghĩa","Lê Thanh Nghị","Đại Cồ Việt","Giải Phóng","Bạch Mai"],
+    isOpen: true,
+    lunchCutoff: "10:30",
+    dinnerCutoff: "17:30",
+    lunchSlots: ["11:00 - 11:30","11:30 - 12:00","12:00 - 12:30"],
+    dinnerSlots: ["18:00 - 18:30","18:30 - 19:00","19:00 - 19:30"],
+    shipFee: 10000,
+    freeshipMinQty: 3,
+    bankBin: "970422",
+    bankAccount: "",
+    bankOwner: "",
+  },
+  PRODUCTS: [
+    {id: "com-suon-trung", name: "Cơm sườn nướng trứng ốp la", category: "suon", price: 40000, oldPrice: 45000, cost: 23000, servings: 1, kcal: 720, badge: "best", sold: 96, image: "https://images.unsplash.com/photo-1766050587783-1c90751275dd", desc: "Sườn nướng mỡ hành, trứng ốp la, dưa góp, nước mắm chua ngọt", available: true},
+    {id: "com-thit-kho", name: "Cơm thịt kho tàu", category: "suon", price: 32000, oldPrice: 0, cost: 18000, servings: 1, kcal: 680, badge: "none", sold: 71, image: "https://images.unsplash.com/photo-1570275239925-4af0aa93a0dc", desc: "Ba chỉ kho nước dừa, rau muống xào tỏi, canh rau ngót", available: true},
+    {id: "com-xa-xiu", name: "Cơm thịt xá xíu", category: "suon", price: 35000, oldPrice: 0, cost: 19500, servings: 1, kcal: 640, badge: "none", sold: 58, image: "https://images.unsplash.com/photo-1715692728122-50b4494e0a0f", desc: "Xá xíu thái lát rưới sốt, cải ngọt luộc, canh bí xanh", available: true},
+    {id: "com-thit-bam", name: "Cơm thịt băm rim", category: "suon", price: 30000, oldPrice: 0, cost: 15500, servings: 1, kcal: 590, badge: "none", sold: 64, image: "https://images.unsplash.com/photo-1612259980822-e13d828e1076", desc: "Thịt băm rim nấm, bắp cải xào, canh rau cải", available: true},
+    {id: "com-heo-xu", name: "Cơm heo chiên xù", category: "suon", price: 38000, oldPrice: 0, cost: null, servings: 1, kcal: 780, badge: "new", sold: 40, image: "https://images.unsplash.com/photo-1616645297079-dfaf44a6f977", desc: "Thịt heo tẩm bột chiên giòn, salad bắp cải, trứng cuộn", available: true},
+    {id: "com-ga-cay", name: "Cơm gà giòn sốt cay", category: "ga", price: 38000, oldPrice: 0, cost: 21000, servings: 1, kcal: 750, badge: "best", sold: 88, image: "https://images.unsplash.com/photo-1569058242252-623df46b5025", desc: "Gà chiên giòn trộn sốt ớt, trứng luộc, dưa leo", available: true},
+    {id: "com-ga-nghe", name: "Cơm gà quay nghệ", category: "ga", price: 42000, oldPrice: 0, cost: 24500, servings: 1, kcal: 730, badge: "low", sold: 47, image: "https://images.unsplash.com/photo-1603496987674-79600a000f55", desc: "Đùi gà quay da vàng, cơm nghệ, dưa góp, canh rong biển", available: true},
+    {id: "com-ga-cam", name: "Cơm gà sốt cam", category: "ga", price: 37000, oldPrice: 0, cost: 20000, servings: 1, kcal: 620, badge: "none", sold: 52, image: "https://images.unsplash.com/photo-1525755662778-989d0524087e", desc: "Gà xào sốt cam chua ngọt, súp lơ xanh luộc, cơm trắng", available: true},
+    {id: "com-uc-ga", name: "Cơm ức gà áp chảo", category: "chay", price: 45000, oldPrice: 0, cost: 27000, servings: 1, kcal: 480, badge: "none", sold: 43, image: "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b", desc: "150g ức gà áp chảo, đậu Hà Lan, cà rốt, ngô, ít dầu", available: true},
+    {id: "com-dau-hu", name: "Cơm đậu hũ chiên hành", category: "chay", price: 30000, oldPrice: 0, cost: 13500, servings: 1, kcal: 510, badge: "none", sold: 36, image: "https://images.unsplash.com/photo-1762305194201-077e7e23ccf2", desc: "Đậu hũ chiên vàng tẩm hành, rau củ luộc, canh rau dền", available: true},
+    {id: "bowl-rau-trung", name: "Bowl rau củ đậu hũ và trứng", category: "chay", price: 39000, oldPrice: 0, cost: null, servings: 1, kcal: 430, badge: "new", sold: 29, image: "https://images.unsplash.com/photo-1546069901-d5bfd2cbfb1f", desc: "Đậu hũ áp chảo, trứng luộc, ngô, bắp cải tím, sốt mè", available: true},
+    {id: "combo-3", name: "Combo phòng 3 người", category: "combo", price: 105000, oldPrice: 120000, cost: 60000, servings: 3, kcal: 0, badge: "best", sold: 33, image: "https://images.unsplash.com/photo-1562565652-a0d8f0c59eb4", desc: "3 suất cơm thịt nướng, 1 canh lớn, rau sống, 3 nước sâm", available: true},
+    {id: "combo-5", name: "Combo nhóm 5 người", category: "combo", price: 170000, oldPrice: 199000, cost: 98000, servings: 5, kcal: 0, badge: "none", sold: 14, image: "https://images.unsplash.com/photo-1763647818427-326fa8e6699f", desc: "5 suất cơm, 4 món mặn đổi theo ngày, 1 canh lớn, 5 nước sâm", available: true},
+    {id: "nuoc-sam", name: "Nước sâm mát", category: "nuoc", price: 10000, oldPrice: 0, cost: 3500, servings: 0, kcal: 90, badge: "none", sold: 60, image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc", desc: "Nấu từ mía lau, râu ngô, ít đường, chai 350ml", available: true},
+    {id: "tra-dao", name: "Trà đào đá", category: "nuoc", price: 15000, oldPrice: 0, cost: 5500, servings: 0, kcal: 130, badge: "none", sold: 38, image: "https://images.unsplash.com/photo-1499638673689-79a0b5115d87", desc: "Trà đen ủ lạnh, đào miếng, ly 500ml", available: true},
+    {id: "chanh-bac-ha", name: "Chanh tươi bạc hà", category: "nuoc", price: 12000, oldPrice: 0, cost: 4000, servings: 0, kcal: 85, badge: "none", sold: 31, image: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd", desc: "Chanh vắt tay, lá bạc hà, ly 500ml", available: true},
+    {id: "nuoc-cam", name: "Nước cam vắt", category: "nuoc", price: 18000, oldPrice: 0, cost: 9000, servings: 0, kcal: 110, badge: "none", sold: 22, image: "https://images.unsplash.com/photo-1600271886742-f049cd451bba", desc: "Cam sành vắt trong ngày, không thêm đường", available: true},
+    {id: "dui-ga-ran", name: "Đùi gà rán (1 cái)", category: "nuoc", price: 20000, oldPrice: 0, cost: 12000, servings: 0, kcal: 290, badge: "none", sold: 27, image: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec", desc: "Gọi thêm ăn kèm cơm, chiên khi có đơn", available: true},
+  ],
+  TOPPINGS: [
+    {id: "them-com", name: "Thêm cơm", price: 5000, cost: 1500, available: true, type: "rice"},
+    {id: "trung-op-la", name: "Trứng ốp la", price: 6000, cost: 3500, available: true},
+    {id: "cha-la-lot", name: "Chả lá lốt", price: 10000, cost: 6000, available: true},
+    {id: "canh-rong-bien", name: "Canh rong biển", price: 5000, cost: 2000, available: true},
+    {id: "nuoc-sam-kem", name: "Nước sâm", price: 10000, cost: 3500, available: true},
+  ],
+  VOUCHERS: [
+    {code: "SINHVIEN", type: "cash", value: 5000, maxDiscount: 0, minOrder: 30000, minServings: 0, active: true, desc: "Giảm 5.000đ cho sinh viên"},
+    {code: "NHOM3", type: "freeship", value: 0, maxDiscount: 0, minOrder: 90000, minServings: 0, active: true, desc: "Freeship cho đơn từ 90.000đ"},
+    {code: "GIAM10", type: "percent", value: 10, maxDiscount: 15000, minOrder: 60000, minServings: 0, active: false, desc: "Giảm 10%, tối đa 15.000đ"},
+  ],
+  // 1 = Thứ 2 ... 5 = Thứ 6
+  WEEKLY_MENU: {
+    1: ["com-suon-trung","com-thit-kho","com-thit-bam","com-ga-cay","com-ga-cam","com-uc-ga","com-dau-hu"],
+    2: ["com-suon-trung","com-xa-xiu","com-heo-xu","com-ga-cay","com-ga-nghe","com-uc-ga","bowl-rau-trung"],
+    3: ["com-suon-trung","com-thit-kho","com-thit-bam","com-heo-xu","com-ga-cay","com-ga-nghe","com-uc-ga","com-dau-hu"],
+    4: ["com-suon-trung","com-xa-xiu","com-thit-bam","com-ga-cay","com-ga-cam","com-dau-hu","bowl-rau-trung"],
+    5: ["com-suon-trung","com-thit-kho","com-xa-xiu","com-heo-xu","com-ga-cam","com-ga-nghe","com-uc-ga","bowl-rau-trung"],
+  },
+};
+// Cấu hình tính lãi lỗ, chỉ nằm trong admin, không bao giờ xuất ra trang khách
+const FINANCE_DEFAULT = { cogsPercent: 55, packagingCost: 2500, shipCostMode: 'perOrder', shipCostPerOrder: 4000 };
+
+/* ==========================================================================
+   2. PHẦN DÙNG CHUNG (giống hệt nhau ở index.html và admin.html)
+   Sửa ở file này thì nhớ sửa y như vậy ở file kia.
+   ========================================================================== */
+
+// Tên các "ngăn" dữ liệu trong localStorage. Hai trang đọc/ghi cùng những key này.
+const KEYS = {
+  products: 'comhop_products',
+  toppings: 'comhop_toppings',
+  vouchers: 'comhop_vouchers',
+  weekly:   'comhop_weekly_menu',
+  orders:   'comhop_orders',
+  settings: 'comhop_settings',
+  expenses: 'comhop_expenses',
+  meta:     'comhop_meta',          // ghi nhớ lần xuất trang khách gần nhất (chỉ admin dùng)
+  cart:     'comhop_cart',          // giỏ hàng (chỉ trang khách dùng)
+  customer: 'comhop_customer',      // thông tin người nhận lưu cho lần sau (chỉ trang khách)
+  myOrders: 'comhop_my_order_ids',  // mã các đơn đặt từ máy này (chỉ trang khách)
+};
+
+// Đọc/ghi localStorage an toàn: dữ liệu hỏng hoặc trình duyệt chặn thì không làm sập trang.
+const DB = {
+  get(key, fallback = null) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch { return false; }
+  },
+  del(key) { try { localStorage.removeItem(key); } catch { /* bỏ qua */ } },
+};
+
+// Danh mục món. "daily: true" = bán mỗi ngày, không cần xếp vào thực đơn tuần.
+const CATEGORIES = [
+  { id: 'suon',  name: 'Cơm sườn/Thịt' },
+  { id: 'ga',    name: 'Cơm gà' },
+  { id: 'chay',  name: 'Cơm chay/Healthy' },
+  { id: 'nuoc',  name: 'Đồ uống & Ăn kèm', daily: true },
+  { id: 'combo', name: 'Combo nhóm', daily: true },
+];
+const BADGES      = { none: 'Không có', best: 'Best Seller', new: 'Món mới', low: 'Còn ít suất' };
+const STATUSES    = { pending: 'Chờ xác nhận', cooking: 'Đang nấu', delivering: 'Đang giao', done: 'Hoàn thành', cancelled: 'Đã hủy' };
+const SHIFT_NAMES = { lunch: 'Ca trưa', dinner: 'Ca tối' };
+const PAY_NAMES   = { cod: 'Tiền mặt (COD)', qr: 'Chuyển khoản QR' };
+const DAY_NAMES   = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+
+// Mã BIN ngân hàng theo chuẩn VietQR/NAPAS
+const BANKS = {
+  '970436': 'Vietcombank', '970415': 'VietinBank', '970418': 'BIDV', '970405': 'Agribank',
+  '970422': 'MB Bank', '970407': 'Techcombank', '970416': 'ACB', '970432': 'VPBank',
+  '970423': 'TPBank', '970403': 'Sacombank', '970441': 'VIB', '970443': 'SHB',
+  '970437': 'HDBank', '970426': 'MSB', '970448': 'OCB', '970440': 'SeABank',
+  '970449': 'LPBank', '970431': 'Eximbank', '970428': 'Nam A Bank', '546034': 'CAKE',
+  '546035': 'Ubank', '963388': 'Timo',
+};
+
+/* ---------- Tiện ích nhỏ ---------- */
+const $  = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+// 35000 -> "35.000đ"
+const vnd = (n) => Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+
+// Chống chèn mã độc: mọi chữ do người dùng nhập đều phải qua esc() trước khi đưa vào HTML
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Bỏ dấu tiếng Việt để tìm kiếm: gõ "com ga" vẫn ra "Cơm gà"
+const noAccent = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+
+const uid = (prefix) => prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const pad = (n) => String(n).padStart(2, '0');
+
+// Ngày theo giờ máy, dạng "2026-12-23" (không dùng toISOString vì sẽ lệch múi giờ)
+const ymd = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromYmd = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const dmy = (s) => s.split('-').reverse().join('/');
+
+const catOf = (id) => CATEGORIES.find((c) => c.id === id) || CATEGORIES[0];
+
+// Ảnh Unsplash: tự xin đúng kích thước cần dùng cho nhẹ. Link ảnh khác giữ nguyên.
+const NO_IMAGE = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#FFEDD5"/><g fill="none" stroke="#EA580C" stroke-width="8" stroke-linejoin="round"><rect x="110" y="95" width="180" height="110" rx="22"/><path d="M200 95v110M200 150h90"/></g></svg>');
+const photo = (url, w = 480, h = Math.round(w * 0.75)) => {
+  if (!url) return NO_IMAGE;
+  if (!url.includes('images.unsplash.com')) return url;
+  return `${url.split('?')[0]}?auto=format&fit=crop&w=${w}&h=${h}&q=70`;
+};
+
+// Icon Lucide được nhúng sẵn trong file nên không phải tải thêm thư viện
+const icon = (name, cls = 'w-5 h-5') => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+const hydrateIcons = () => $$('[data-icon]').forEach((el) => { el.outerHTML = icon(el.dataset.icon, el.className || undefined); });
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* thử cách cũ bên dưới */ }
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.append(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch { /* bỏ qua */ }
+  ta.remove(); return ok;
+}
+
+/* ---------- Thông báo Toast ---------- */
+function toast(message, type = 'ok') {
+  const el = document.createElement('div');
+  const look = { ok: ['circle-check', 'text-green-700'], error: ['circle-alert', 'text-red-600'], info: ['info', 'text-orange-700'] }[type];
+  el.className = 'toast'; el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+  el.innerHTML = `<span class="${look[1]}">${icon(look[0])}</span><span>${esc(message)}</span>`;
+  $('#toasts').append(el);
+  while ($('#toasts').children.length > MAX_TOASTS) $('#toasts').firstChild.remove();
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 250); }, type === 'error' ? 4500 : 2600);
+}
+
+/* ---------- Lớp phủ: modal & ngăn kéo (Esc để đóng, giữ phím Tab bên trong) ---------- */
+const layers = [];
+function openLayer(id) {
+  const el = document.getElementById(id);
+  if (!el || layers.some((l) => l.el === el)) return;
+  layers.push({ el, back: document.activeElement });
+  el.classList.add('open'); el.removeAttribute('inert');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => (el.querySelector('[data-autofocus]') || el.querySelector('[role=dialog]'))?.focus({ preventScroll: true }), 30);
+}
+function closeLayer(id) {
+  const i = id ? layers.findIndex((l) => l.el.id === id) : layers.length - 1;
+  if (i < 0) return;
+  const [{ el, back }] = layers.splice(i, 1);
+  el.classList.remove('open'); el.setAttribute('inert', '');
+  if (!layers.length) document.body.style.overflow = '';
+  if (back?.isConnected) back.focus({ preventScroll: true });
+  el.dispatchEvent(new CustomEvent('layer:closed'));
+}
+document.addEventListener('keydown', (e) => {
+  const top = layers.at(-1); if (!top) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeLayer(top.el.id); return; }
+  if (e.key !== 'Tab') return;
+  const list = $$('button,a[href],input,select,textarea,[tabindex="0"]', top.el).filter((x) => !x.disabled && x.offsetParent !== null);
+  if (!list.length) return;
+  const first = list[0], last = list.at(-1);
+  if (e.shiftKey && (document.activeElement === first || !top.el.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+document.addEventListener('click', (e) => {
+  const closer = e.target.closest('[data-close]');
+  if (closer) closeLayer(closer.dataset.close || undefined);
+});
+
+/* ---------- Quy tắc bán hàng ---------- */
+
+// Món có bán trong ngày đó không? (đồ uống, combo bán mỗi ngày; cơm thì theo thực đơn tuần)
+const soldOnDay = (product, dayIndex, weekly) => Boolean(catOf(product.category).daily) || (weekly[dayIndex] || []).includes(product.id);
+
+// Các ca còn nhận đơn của ngày giao gần nhất (bỏ qua ngày chưa xếp thực đơn, ca đã chốt)
+function openShifts(shop, now = new Date()) {
+  for (let i = 0; i < 8; i++) {
+    const day = addDays(now, i), date = ymd(day);
+    if (!(shop.weekly[day.getDay()] || []).length) continue;
+    const list = ['lunch', 'dinner'].map((shift) => {
+      const [h, m] = (shift === 'lunch' ? shop.settings.lunchCutoff : shop.settings.dinnerCutoff).split(':').map(Number);
+      const cutoff = fromYmd(date); cutoff.setHours(h, m, 0, 0);
+      return { date, dayIndex: day.getDay(), shift, cutoff, slots: shift === 'lunch' ? shop.settings.lunchSlots : shop.settings.dinnerSlots };
+    }).filter((s) => now < s.cutoff && s.slots.length);
+    if (list.length) return list;
+  }
+  return [];
+}
+
+// Lượng cơm: giá "Thêm cơm" lấy từ topping có type "rice" nên sửa được trong admin
+function riceOptions(shop) {
+  const extra = shop.toppings.find((t) => t.type === 'rice');
+  const list = [{ id: 'vua', name: 'Cơm vừa', price: 0 }, { id: 'it', name: 'Ít cơm', price: 0 }];
+  if (extra && extra.available) list.push({ id: 'them', name: extra.name, price: extra.price });
+  return list;
+}
+
+// Kiểm tra mã giảm giá. Trả về { discount, shipDiscount } hoặc { error }
+function checkVoucher(code, { subtotal, servings, shipFee }, shop) {
+  const v = shop.vouchers.find((x) => x.code === String(code).trim().toUpperCase());
+  if (!v || !v.active) return { error: `Mã ${String(code).toUpperCase()} không tồn tại hoặc đã tắt.` };
+  if (v.minOrder && subtotal < v.minOrder) return { error: `Mã ${v.code} dùng cho đơn từ ${vnd(v.minOrder)}. Bạn cần thêm ${vnd(v.minOrder - subtotal)}.` };
+  if (v.minServings && servings < v.minServings) return { error: `Mã ${v.code} dùng cho đơn từ ${v.minServings} suất. Bạn cần thêm ${v.minServings - servings} suất.` };
+  if (v.type === 'freeship') {
+    if (!shipFee) return { error: `Đơn này đã được freeship nên không cần mã ${v.code}.` };
+    return { voucher: v, discount: 0, shipDiscount: shipFee };
+  }
+  let discount = v.type === 'percent' ? Math.round(subtotal * v.value / 100) : v.value;
+  if (v.type === 'percent' && v.maxDiscount) discount = Math.min(discount, v.maxDiscount);
+  return { voucher: v, discount: Math.min(discount, subtotal), shipDiscount: 0 };
+}
+
+// Công thức tính tiền duy nhất cho cả hai trang.
+// items: [{ qty, servings, unitPrice }]
+//   Tổng khách trả = Tiền món + Phí ship - Voucher
+function priceOrder(items, voucherCode, shop) {
+  const subtotal = items.reduce((s, x) => s + x.unitPrice * x.qty, 0);
+  const servings = items.reduce((s, x) => s + x.servings * x.qty, 0);
+  const autoFreeship = servings >= shop.settings.freeshipMinQty;
+  const shipFee = !items.length || autoFreeship ? 0 : shop.settings.shipFee;
+  let discount = 0, shipDiscount = 0, voucherError = '';
+  if (voucherCode && items.length) {
+    const r = checkVoucher(voucherCode, { subtotal, servings, shipFee }, shop);
+    if (r.error) voucherError = r.error; else ({ discount, shipDiscount } = r);
+  }
+  return { subtotal, servings, autoFreeship, shipFee, discount, shipDiscount, voucherError, total: subtotal + shipFee - discount - shipDiscount };
+}
+
+// Đoạn chữ gửi Zalo. Trang admin đọc ngược được đoạn này ở nút "Nhập đơn từ Zalo",
+// nên nếu đổi mẫu chữ ở đây thì phải đổi cả hàm parseOrderText() trong admin.html.
+function orderToText(o, brand) {
+  const L = [`ĐƠN HÀNG ${brand.toUpperCase()}`, `Mã đơn: ${o.id}`, `Khách: ${o.customer.name} - ${o.customer.phone}`,
+    `Địa chỉ: ${o.customer.address}`, `Giao: ${SHIFT_NAMES[o.shift]}, ${dmy(o.deliveryDate)}, ${o.slot}`, ''];
+  o.items.forEach((it) => {
+    L.push(`${it.qty} x ${it.name}: ${vnd(it.unitPrice * it.qty)}`);
+    if (it.rice && it.rice.id !== 'vua') L.push(`   Lượng cơm: ${it.rice.name}`);
+    if (it.toppings.length) L.push(`   Topping: ${it.toppings.map((t) => t.name).join(', ')}`);
+    if (it.forName) L.push(`   Người ăn: ${it.forName}`);
+    if (it.note) L.push(`   Ghi chú: ${it.note}`);
+  });
+  L.push('', `Tiền món: ${vnd(o.subtotal)}`, `Phí ship: ${o.shipFee ? vnd(o.shipFee) : 'Freeship'}`);
+  if (o.voucherCode) L.push(`Mã ${o.voucherCode}: -${vnd(o.discount + o.shipDiscount)}`);
+  L.push(`TỔNG: ${vnd(o.total)}`, `Thanh toán: ${PAY_NAMES[o.paymentMethod]}${o.paymentMethod === 'qr' ? `, nội dung ${o.customer.phone}` : ''}`);
+  if (o.note) L.push(`Lời nhắn: ${o.note}`);
+  return L.join('\n');
+}
+
+/* ---------- Mã VietQR (chuẩn EMVCo của NAPAS), tạo ngay trên máy, không gửi dữ liệu đi đâu ---------- */
+function vietQrPayload({ bankBin, bankAccount, amount, content }) {
+  const f = (id, v) => id + pad(v.length) + v;
+  const bank = f('00', 'A000000727') + f('01', f('00', bankBin) + f('01', bankAccount)) + f('02', 'QRIBFTTA');
+  let s = f('00', '01') + f('01', amount ? '12' : '11') + f('38', bank) + f('53', '704')
+    + (amount ? f('54', String(Math.round(amount))) : '') + f('58', 'VN') + (content ? f('62', f('08', content)) : '') + '6304';
+  let crc = 0xffff;                                   // CRC-16/CCITT-FALSE
+  for (const ch of s) {
+    crc ^= ch.charCodeAt(0) << 8;
+    for (let i = 0; i < 8; i++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+  }
+  return s + crc.toString(16).toUpperCase().padStart(4, '0');
+}
+function qrSvg(text) {
+  if (typeof qrcode !== 'function') return '<p class="text-sm">Không tải được thư viện vẽ mã QR. Kiểm tra kết nối mạng rồi thử lại.</p>';
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  return q.createSvgTag({ cellSize: 4, margin: 8, scalable: true });
+}
+const hasBank = (s) => Boolean(BANKS[s.bankBin] && /^[0-9A-Za-z]{4,19}$/.test(s.bankAccount || ''));
+
+const ICONS = {
+  'banknote': '<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+  'bike': '<path d="M12 17.5v-2.672a2 2 0 0 0-.586-1.414l-2.006-2.006a.5.5 0 0 1 .053-.754l3.116-2.337a.5.5 0 0 1 .716.123l1.113 1.67a2 2 0 0 0 1.664.89H17"/><circle cx="16" cy="5" r="1" fill="currentColor"/><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/>',
+  'calendar-days': '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/>',
+  'chart-column': '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  'chef-hat': '<path d="M10 11v5"/><path d="M14 11v5"/><path d="M6 12.65c0-.457-.316-.844-.727-1.041A4 4 0 0 1 7.52 4.034a1.53 1.53 0 0 0 1.367-.547 4 4 0 0 1 6.225 0 1.53 1.53 0 0 0 1.367.547 4 4 0 0 1 2.248 7.575c-.411.197-.727.584-.727 1.04V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M6 16h12"/>',
+  'circle-alert': '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+  'circle-check': '<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>',
+  'clipboard-list': '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+  'clipboard-paste': '<path d="M12 14h8"/><path d="M16 4h2a2 2 0 0 1 2 2v2.37"/><path d="m17 17 3-3-3-3"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-.37"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
+  'copy': '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  'download': '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+  'external-link': '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  'flame': '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
+  'info': '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  'layout-dashboard': '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+  'megaphone': '<path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/>',
+  'menu': '<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>',
+  'package': '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/>',
+  'pencil': '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+  'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  'printer': '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+  'receipt-text': '<path d="M13 16H8"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"/>',
+  'settings': '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+  'shopping-basket': '<path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/>',
+  'ticket-percent': '<path d="M2 9a3 3 0 1 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 1 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M9 9h.01"/><path d="m15 9-6 6"/><path d="M15 15h.01"/>',
+  'trash-2': '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  'upload': '<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>',
+  'utensils': '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/>',
+  'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+};
+
+/* ==========================================================================
+   3. TRẠNG THÁI & LƯU TRỮ
+   ========================================================================== */
+const EXPENSE_CATS = {
+  nguyenlieu: 'Tiền đi chợ, nguyên liệu', baobi: 'Bao bì, hộp đựng', xangxe: 'Xăng xe giao hàng', quangcao: 'Khuyến mãi, quảng cáo', khac: 'Chi khác',
+};
+const EXPENSE_ICONS = { nguyenlieu: 'shopping-basket', baobi: 'package', xangxe: 'bike', quangcao: 'megaphone', khac: 'receipt-text' };
+const MAX_TOASTS = 3;      // số thông báo hiện cùng lúc
+const shop = {};
+function load() {
+  shop.products = DB.get(KEYS.products, []); shop.toppings = DB.get(KEYS.toppings, []); shop.vouchers = DB.get(KEYS.vouchers, []);
+  shop.weekly = DB.get(KEYS.weekly, {}); shop.orders = DB.get(KEYS.orders, []); shop.expenses = DB.get(KEYS.expenses, []);
+  const s = DB.get(KEYS.settings, {});
+  shop.settings = { ...SEED.SETTINGS, ...s, finance: { ...FINANCE_DEFAULT, ...s.finance } };
+}
+// Lưu một ngăn dữ liệu. Ngăn nào khách nhìn thấy thì ghi nhớ là "có thay đổi chưa xuất".
+function save(name) {
+  if (!DB.set(KEYS[name], shop[name])) { toast('Bộ nhớ trình duyệt đã đầy. Hãy sao lưu rồi xóa bớt đơn cũ.', 'error'); return false; }
+  if (['products', 'toppings', 'vouchers', 'weekly', 'settings'].includes(name)) DB.set(KEYS.meta, { ...DB.get(KEYS.meta, {}), changedAt: Date.now() });
+  return true;
+}
+const view = {
+  tab: 'home',
+  orders: { status: 'all', slot: 'all', date: ymd(), q: '' },
+  menu: { q: '', cat: 'all' },
+  fin: { preset: '7d', from: '', to: '', shift: 'all', pay: 'all', open: false, cost: 'estimate' },
+};
+const charts = {};
+const productOf = (id) => shop.products.find((p) => p.id === id);
+// Đọc số tiền gõ kiểu Việt Nam: "35000", "35.000", "35,000đ", "35k" đều ra 35000
+const num = (v) => { const s = String(v).trim(), n = Number(s.replace(/\D/g, '')) || 0; return /\dk$/i.test(s) ? n * 1000 : n; };
+// Đọc phần trăm, cho phép số lẻ: "12,5" -> 12.5
+const percent = (v) => Math.min(100, Math.max(0, Number(String(v).replace(',', '.')) || 0));
+
+/* ---------- Tạo dữ liệu mẫu ---------- */
+function seed(full) {
+  const mine = DB.get(KEYS.orders, []).filter((o) => !o.sample);      // giữ lại đơn thật nếu đã có
+  shop.products = structuredClone(SEED.PRODUCTS); shop.toppings = structuredClone(SEED.TOPPINGS);
+  shop.vouchers = structuredClone(SEED.VOUCHERS); shop.weekly = structuredClone(SEED.WEEKLY_MENU);
+  shop.settings = { ...SEED.SETTINGS, finance: { ...FINANCE_DEFAULT } }; shop.orders = mine; shop.expenses = DB.get(KEYS.expenses, []).filter((x) => !x.sample);
+  if (full) addSamples();
+  ['products', 'toppings', 'vouchers', 'weekly', 'settings', 'orders', 'expenses'].forEach(save);
+}
+function addSamples() {
+  let s = 20261; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;      // số ngẫu nhiên cố định, lần nào cũng ra giống nhau
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+  const names = ['Nguyễn Minh Anh', 'Trần Đức Huy', 'Lê Thu Trang', 'Phạm Quang Hải', 'Vũ Ngọc Linh', 'Hoàng Gia Bảo', 'Đỗ Phương Thảo', 'Bùi Tuấn Kiệt', 'Đặng Mai Chi', 'Ngô Việt Dũng'];
+  const places = ['KTX B6, phòng 302', 'KTX B13, phòng 415', 'KTX B9, phòng 207', 'Ngõ 17 Tạ Quang Bửu, phòng 4', 'Số 40 Tạ Quang Bửu, tầng 3', 'Ngách 12 Trần Đại Nghĩa', 'Ngõ 30 Lê Thanh Nghị', 'Tòa D9, phòng 401'];
+  const notes = ['', '', '', '', 'Không hành', 'Ít cay', 'Nhiều nước mắm', 'Không lấy dưa góp'];
+  const drinks = shop.products.filter((p) => p.category === 'nuoc'), combos = shop.products.filter((p) => p.category === 'combo'), rice = riceOptions(shop);
+  const now = new Date();
+  for (let back = 27; back >= 0; back--) {
+    const day = addDays(now, -back), dow = day.getDay(), date = ymd(day);
+    if (back && !(shop.weekly[dow] || []).length) continue;
+    const meals = (shop.weekly[dow]?.length ? shop.weekly[dow] : shop.weekly[1]).map(productOf);
+    const n = back ? 9 + Math.floor(rnd() * 8) + (dow === 5 ? 3 : 0) : 16; let revenue = 0;
+    for (let i = 0; i < n; i++) {
+      const shift = i < n * 0.65 ? 'lunch' : 'dinner', slot = pick(shop.settings[shift + 'Slots']), items = [], who = Math.floor(rnd() * names.length);
+      const line = (p, qty) => {
+        const r = p.category === 'nuoc' || p.category === 'combo' ? null : rnd() < 0.2 ? rice[2] : rnd() < 0.12 ? rice[1] : rice[0];
+        const tops = p.category === 'nuoc' ? [] : shop.toppings.filter((t) => t.type !== 'rice' && rnd() < 0.16);
+        items.push({ productId: p.id, name: p.name, category: p.category, servings: p.servings, qty, basePrice: p.price, unitPrice: p.price + (r?.price || 0) + tops.reduce((a, t) => a + t.price, 0),
+          rice: r && { id: r.id, name: r.name, price: r.price }, toppings: tops.map((t) => ({ id: t.id, name: t.name, price: t.price })), note: p.category === 'nuoc' ? '' : pick(notes), forName: '' });
+      };
+      if (rnd() < 0.09) line(pick(combos), 1);
+      else { const kinds = 1 + Math.floor(rnd() * 2.4); for (let k = 0; k < kinds; k++) { const p = meals[Math.floor(rnd() ** 1.5 * meals.length)]; if (!items.some((x) => x.productId === p.id)) line(p, rnd() < 0.25 ? 2 : 1); } }
+      if (rnd() < 0.35) line(pick(drinks), 1 + Math.floor(rnd() * 2));
+      const code = rnd() < 0.3 ? pick(['SINHVIEN', 'SINHVIEN', 'NHOM3']) : '', m = priceOrder(items, code, shop), pay = rnd() < 0.55 ? 'qr' : 'cod';
+      const status = back ? (rnd() < 0.05 ? 'cancelled' : 'done') : ['done', 'pending', 'cooking', 'delivering', 'pending', 'done', 'cooking', 'pending', 'delivering', 'done', 'cancelled', 'pending', 'cooking', 'done', 'pending', 'pending'][i];
+      const created = fromYmd(date); created.setHours(shift === 'lunch' ? 8 + Math.floor(rnd() * 2) : 14 + Math.floor(rnd() * 3), Math.floor(rnd() * 60));
+      const o = { id: `CN${pad(day.getDate())}${pad(day.getMonth() + 1)}-M${String(100 + i)}`, createdAt: created.toISOString(), deliveryDate: date, shift, slot, note: '',
+        customer: { name: names[who], phone: '09000000' + pad(who + 10), address: places[Math.floor(rnd() * places.length)] }, items, subtotal: m.subtotal, shipFee: m.shipFee, voucherCode: m.voucherError ? '' : code,
+        discount: m.discount, shipDiscount: m.shipDiscount, total: m.total, paymentMethod: pay, moneyReceived: status === 'done' && (pay === 'qr' || back > 1), status, source: 'sample', sample: true };
+      if (status === 'done') stampCost(o);
+      if (status !== 'cancelled') revenue += o.total;
+      shop.orders.push(o);
+    }
+    const spend = (cat, amount, note) => shop.expenses.push({ id: uid('chi'), date, category: cat, amount: Math.round(amount / 5000) * 5000, note, sample: true });
+    spend('nguyenlieu', revenue * (0.46 + rnd() * 0.12), 'Chợ đầu mối và siêu thị'); spend('xangxe', 35000 + rnd() * 25000, 'Đổ xăng 2 xe');
+    if (dow === 1) { spend('baobi', 230000 + rnd() * 60000, 'Hộp, đũa, túi cho cả tuần'); spend('quangcao', 100000, 'Chạy bài trong nhóm KTX'); }
+  }
+  shop.orders.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/* ==========================================================================
+   4. CÔNG THỨC DOANH THU & LỢI NHUẬN
+   --------------------------------------------------------------------------
+   Doanh thu gộp   = tiền món + phí ship thu của khách (chưa trừ voucher)
+   Doanh thu thuần = doanh thu gộp - voucher            (đơn hủy không tính)
+   Lợi nhuận ròng  = doanh thu thuần - giá vốn - đóng gói - ship - chi khác
+
+   Có 2 nguồn chi phí, chỉ chọn MỘT để không trừ tiền chợ hai lần:
+   - "Theo định mức": giá vốn từng món đã nhập (món chưa nhập thì lấy % giá bán),
+     đóng gói tính theo suất, ship tính theo đơn.
+   - "Theo sổ chi": lấy đúng số tiền đã ghi trong Sổ chi phí.
+   Tiền quảng cáo và chi khác luôn lấy từ Sổ chi phí.
+   ========================================================================== */
+const costOr = (cost, price) => (cost === null || cost === undefined || cost === '' ? price * shop.settings.finance.cogsPercent / 100 : Number(cost));
+const baseCost = (it) => (it.unitCost !== undefined ? it.unitCost : costOr(productOf(it.productId)?.cost, it.basePrice));
+const extraCost = (it) => (it.extraCost !== undefined ? it.extraCost
+  : [...(it.rice?.id === 'them' ? [{ id: 'them-com', price: it.rice.price }] : []), ...it.toppings].reduce((s, t) => s + costOr((t.id === 'them-com' ? shop.toppings.find((x) => x.type === 'rice') : shop.toppings.find((x) => x.id === t.id))?.cost, t.price), 0));
+// Khi đơn hoàn thành thì chốt luôn giá vốn vào đơn, sau này đổi giá vốn không làm sai số cũ
+function stampCost(o) { o.items.forEach((it) => { it.unitCost = Math.round(baseCost(it)); it.extraCost = Math.round(extraCost(it)); }); }
+
+function orderFigures(o) {
+  const f = shop.settings.finance, gross = o.subtotal + o.shipFee, voucher = o.discount + o.shipDiscount;
+  return { gross, voucher, net: gross - voucher, items: o.subtotal, ship: o.shipFee,
+    cogs: o.items.reduce((s, it) => s + it.qty * (baseCost(it) + extraCost(it)), 0),
+    pack: o.items.reduce((s, it) => s + it.qty * it.servings, 0) * f.packagingCost,
+    shipCost: f.shipCostMode === 'perOrder' ? f.shipCostPerOrder : 0 };
+}
+const zero = () => ({ orders: 0, servings: 0, gross: 0, voucher: 0, net: 0, items: 0, ship: 0, cogs: 0, pack: 0, shipCost: 0, other: 0 });
+const profitOf = (x) => x.net - x.cogs - x.pack - x.shipCost - x.other;
+const costOf = (x) => x.cogs + x.pack + x.shipCost + x.other;
+
+function finRange() {
+  const v = view.fin, today = new Date();
+  if (v.preset === 'today') return [ymd(), ymd()];
+  if (v.preset === '7d') return [ymd(addDays(today, -6)), ymd()];
+  if (v.preset === 'month') return [ymd(new Date(today.getFullYear(), today.getMonth(), 1)), ymd()];
+  const a = v.from || ymd(), b = v.to || ymd(); return a <= b ? [a, b] : [b, a];
+}
+function analyse() {
+  const v = view.fin, [from, to] = finRange(), f = shop.settings.finance;
+  const counted = (o) => o.status === 'done' || (v.open && o.status !== 'cancelled');
+  const inRange = shop.orders.filter((o) => o.deliveryDate >= from && o.deliveryDate <= to);
+  const match = (o) => (v.shift === 'all' || o.shift === v.shift) && (v.pay === 'all' || o.paymentMethod === v.pay);
+  const orders = inRange.filter((o) => counted(o) && match(o)), cancelled = inRange.filter((o) => o.status === 'cancelled' && match(o));
+  const oneDay = from === to, months = (fromYmd(to) - fromYmd(from)) / 864e5 > 62, groups = new Map();
+  if (oneDay) ['lunch', 'dinner'].filter((s) => v.shift === 'all' || s === v.shift).forEach((s) => groups.set(s, { ...zero(), label: SHIFT_NAMES[s] }));
+  else for (let d = fromYmd(from); ymd(d) <= to; d = addDays(d, 1)) { const k = months ? ymd(d).slice(0, 7) : ymd(d); if (!groups.has(k)) groups.set(k, { ...zero(), label: months ? `Tháng ${Number(k.slice(5))}/${k.slice(0, 4)}` : `${pad(d.getDate())}/${pad(d.getMonth() + 1)}` }); }
+  const groupKey = (date, shift) => (oneDay ? shift : months ? date.slice(0, 7) : date);
+
+  orders.forEach((o) => {
+    const x = orderFigures(o), g = groups.get(groupKey(o.deliveryDate, o.shift)); if (!g) return;
+    if (v.cost === 'ledger') x.cogs = x.pack = x.shipCost = 0;
+    g.orders++; g.servings += o.items.reduce((s, i) => s + i.qty * i.servings, 0);
+    ['gross', 'voucher', 'net', 'items', 'ship', 'cogs', 'pack', 'shipCost'].forEach((k) => { g[k] += x[k]; });
+  });
+
+  // Chi phí trong sổ ghi theo ngày, không theo ca hay cách trả tiền.
+  // Khi lọc hẹp hơn một ngày thì chia theo tỷ lệ doanh thu của phần đang xem.
+  const dayNet = {}; inRange.filter(counted).forEach((o) => { const d = (dayNet[o.deliveryDate] ??= { all: 0, lunch: 0, dinner: 0, hit: 0 }); d.all += o.total; if (match(o)) { d.hit += o.total; d[o.shift] += o.total; } });
+  const ledger = Object.fromEntries(Object.keys(EXPENSE_CATS).map((k) => [k, 0])), narrow = v.shift !== 'all' || v.pay !== 'all';
+  shop.expenses.filter((e) => e.date >= from && e.date <= to).forEach((e) => {
+    const d = dayNet[e.date], target = { nguyenlieu: 'cogs', baobi: 'pack', xangxe: 'shipCost' }[e.category] || 'other';
+    const share = narrow ? (d?.all ? d.hit / d.all : 0) : 1, amount = e.amount * share; ledger[e.category] += amount;
+    const use = target === 'other' || v.cost === 'ledger' || (target === 'shipCost' && f.shipCostMode === 'ledger'); if (!use) return;
+    if (!oneDay) groups.get(groupKey(e.date))[target] += amount;
+    else { const total = d ? d.lunch + d.dinner : 0; [...groups.keys()].forEach((s) => { groups.get(s)[target] += total ? amount * d[s] / total : amount / groups.size; }); }
+  });
+  const sum = [...groups.values()].reduce((t, g) => { Object.keys(t).forEach((k) => { t[k] += g[k]; }); return t; }, zero());
+
+  // Hiệu quả từng món (topping và thêm cơm gộp thành một dòng để tổng khớp với tiền món)
+  const dishes = {}, extra = { name: 'Topping và thêm cơm', qty: 0, revenue: 0, cost: 0, extra: true };
+  orders.forEach((o) => o.items.forEach((it) => {
+    const d = (dishes[it.productId] ??= { name: productOf(it.productId)?.name || it.name, qty: 0, revenue: 0, cost: 0, guess: false });
+    d.qty += it.qty; d.revenue += it.qty * it.basePrice; d.cost += it.qty * baseCost(it); d.guess ||= productOf(it.productId)?.cost == null;
+    extra.qty += it.qty * (it.toppings.length + (it.rice?.id === 'them' ? 1 : 0)); extra.revenue += it.qty * (it.unitPrice - it.basePrice); extra.cost += it.qty * extraCost(it);
+  }));
+  const rows = Object.values(dishes).sort((a, b) => b.revenue - a.revenue); if (extra.revenue) rows.push(extra);
+  // Giá vốn định mức luôn tính sẵn để so với tiền thật đã chi
+  const plan = orders.reduce((t, o) => { const x = orderFigures(o); t.cogs += x.cogs; t.pack += x.pack; t.shipCost += f.shipCostPerOrder; return t; }, { cogs: 0, pack: 0, shipCost: 0 });
+  const pay = ['cod', 'qr'].map((m) => { const l = orders.filter((o) => o.paymentMethod === m), got = l.filter((o) => o.moneyReceived); const t = (a) => a.reduce((s, o) => s + o.total, 0); return { m, n: l.length, total: t(l), got: t(got), left: t(l) - t(got), leftN: l.length - got.length }; });
+  return { from, to, oneDay, orders, cancelled, groups: [...groups.values()], sum, rows, ledger, plan, pay, narrow };
+}
+
+/* ==========================================================================
+   5. KHUNG TRANG & ĐIỀU HƯỚNG
+   ========================================================================== */
+const TABS = [
+  { id: 'home', name: 'Tổng quan', icon: 'layout-dashboard' }, { id: 'orders', name: 'Quản lý Đơn hàng', icon: 'clipboard-list' },
+  { id: 'finance', name: 'Doanh thu & Lợi nhuận', icon: 'chart-column' }, { id: 'menu', name: 'Quản lý Thực đơn', icon: 'utensils' },
+  { id: 'week', name: 'Topping & Thực đơn tuần', icon: 'calendar-days' }, { id: 'vouchers', name: 'Mã giảm giá', icon: 'ticket-percent' },
+  { id: 'settings', name: 'Cài đặt cửa hàng', icon: 'settings' },
+];
+function renderChrome() {
+  const waiting = shop.orders.filter((o) => o.status === 'pending').length;
+  $('#side-brand').textContent = shop.settings.brand;
+  $('#nav').innerHTML = TABS.map((t) => `<button data-act="tab" data-id="${t.id}" ${view.tab === t.id ? 'aria-current="page"' : ''} class="h-11 px-3 rounded-[10px] flex items-center gap-3 text-left font-semibold text-[.93rem] ${view.tab === t.id ? 'bg-cam-nhat text-cam-nhan' : 'text-gray-600 hover:bg-gray-100'}">
+    ${icon(t.icon)}<span class="flex-1 leading-tight">${esc(t.name)}</span>${t.id === 'orders' && waiting ? `<span class="min-w-[1.5rem] h-6 px-1.5 rounded-full bg-red-600 text-white text-xs grid place-items-center" aria-label="${waiting} đơn chờ xác nhận">${waiting}</span>` : ''}</button>`).join('');
+  $('#page-title').textContent = TABS.find((t) => t.id === view.tab).name;
+  $('#open-toggle').checked = shop.settings.isOpen;
+  $('#open-label').textContent = shop.settings.isOpen ? 'Đang mở cửa' : 'Tạm ngưng nhận đơn';
+}
+const pages = {};
+function render() {
+  renderChrome(); Object.keys(charts).forEach((k) => { charts[k].destroy(); delete charts[k]; });
+  $('#page').innerHTML = pages[view.tab](); after[view.tab]?.();
+}
+const after = {};
+function start() {
+  const ready = Array.isArray(DB.get(KEYS.products));
+  $('#setup').hidden = ready; $('#app').hidden = !ready;
+  if (ready) { load(); render(); }
+}
+
+/* ---------- Mảnh giao diện dùng lại ---------- */
+const toggle = (act, id, on, label) => `<span class="gat"><input type="checkbox" data-change="${act}" data-id="${esc(id)}" ${on ? 'checked' : ''} aria-label="${esc(label)}"><span></span></span>`;
+const options = (map, current) => Object.entries(map).map(([k, v]) => `<option value="${esc(k)}" ${String(k) === String(current) ? 'selected' : ''}>${esc(v)}</option>`).join('');
+const statusSelect = (o) => `<select class="tt tt-${o.status}" data-change="status" data-id="${esc(o.id)}" aria-label="Trạng thái đơn ${esc(o.id)}">${options(STATUSES, o.status)}</select>`;
+const field = (label, html, hint = '', cls = '') => `<label class="block ${cls}"><span class="nhan">${label}</span>${html}${hint ? `<span class="goi-y block">${hint}</span>` : ''}</label>`;
+const input = (name, value, extra = '') => `<input name="${name}" class="nhap" value="${esc(value ?? '')}" ${extra}>`;
+const empty = (title, text, btn = '') => `<div class="py-12 px-5 text-center"><p class="font-bold">${title}</p><p class="mt-1 text-gray-600">${text}</p>${btn ? `<div class="mt-4">${btn}</div>` : ''}</div>`;
+
+function openModal(title, body, foot, wide) {
+  $('#modal').classList.toggle('sm:max-w-3xl', Boolean(wide)); $('#modal').classList.toggle('sm:max-w-2xl', !wide);
+  $('#modal').innerHTML = `<div class="shrink-0 px-5 h-14 flex items-center justify-between border-b border-vien"><h2 id="modal-title" class="font-extrabold text-lg">${title}</h2><button class="nut vuong !border-0 khong-in" data-close="modal-layer" aria-label="Đóng">${icon('x')}</button></div>
+    <div class="overflow-y-auto overscroll-contain p-5">${body}</div>${foot ? `<div class="shrink-0 px-5 py-3.5 border-t border-vien flex flex-wrap justify-end gap-2 khong-in">${foot}</div>` : ''}`;
+  openLayer('modal-layer');
+}
+let onConfirm = null;
+function ask(title, text, yes, fn) { $('#confirm-title').textContent = title; $('#confirm-text').textContent = text; $('#confirm-yes').textContent = yes; onConfirm = fn; openLayer('confirm-layer'); }
+$('#confirm-yes').addEventListener('click', () => { const fn = onConfirm; onConfirm = null; closeLayer('confirm-layer'); fn?.(); });
+
+// Báo lỗi ngay dưới ô nhập
+function formErrors(form, errors) {
+  $$('.loi', form).forEach((x) => x.remove());
+  const bad = Object.entries(errors).filter(([, m]) => m);
+  bad.forEach(([k, m]) => form.elements[k].insertAdjacentHTML('afterend', `<span class="loi block text-sm text-red-700 mt-1">${m}</span>`));
+  if (bad.length) form.elements[bad[0][0]].focus();
+  return !bad.length;
+}
+
+/* ==========================================================================
+   6. TAB TỔNG QUAN
+   ========================================================================== */
+pages.home = () => {
+  const today = shop.orders.filter((o) => o.deliveryDate === ymd() && o.status !== 'cancelled'), done = today.filter((o) => o.status === 'done');
+  const total = (l) => l.reduce((s, o) => s + o.total, 0), servings = today.reduce((s, o) => s + o.items.reduce((a, i) => a + i.qty * i.servings, 0), 0);
+  const count = {}; today.forEach((o) => o.items.forEach((i) => { if (i.category !== 'nuoc') count[i.name] = (count[i.name] || 0) + i.qty; }));
+  const best = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
+  const kpi = (ic, name, value, note) => `<div class="the p-4 lg:p-5"><p class="flex items-center gap-2 text-sm font-medium text-gray-600"><span class="text-cam-dam">${icon(ic, 'w-4 h-4')}</span>${name}</p><p class="mt-2 font-extrabold tracking-tight leading-tight ${value.length > 14 ? 'text-lg' : 'text-2xl'}">${esc(value)}</p><p class="mt-1 text-sm text-gray-600">${note}</p></div>`;
+  const s = shop.settings, todo = [
+    !s.phone && ['Nhập số Zalo chốt đơn', 'settings'], !hasBank(s) && ['Nhập tài khoản nhận chuyển khoản', 'settings'],
+    shop.orders.some((o) => o.sample) && ['Xóa đơn và khoản chi mẫu', 'settings'],
+  ].filter(Boolean);
+  const urgent = shop.orders.filter((o) => ['pending', 'cooking', 'delivering'].includes(o.status)).sort((a, b) => (a.status !== 'pending') - (b.status !== 'pending') || b.createdAt.localeCompare(a.createdAt)).slice(0, 5);
+  return `${todo.length ? `<div class="mb-5 rounded-[14px] bg-cam-nhat border border-orange-300 p-4 lg:px-5"><p class="font-bold">Trước khi mở bán thật, còn ${todo.length} việc</p><div class="mt-2.5 flex flex-wrap gap-2">${todo.map(([t, id]) => `<button data-act="tab" data-id="${id}" class="nut">${t}</button>`).join('')}</div></div>` : ''}
+  <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 lg:gap-5">
+    ${kpi('banknote', 'Doanh thu hôm nay', vnd(total(done)), `Dự kiến ${vnd(total(today))} nếu giao hết`)}
+    ${kpi('clipboard-list', 'Tổng số đơn hôm nay', String(today.length), `${today.filter((o) => o.status === 'pending').length} đơn chờ xác nhận`)}
+    ${kpi('utensils', 'Suất cơm bán ra', String(servings), 'Giao trong hôm nay')}
+    ${kpi('flame', 'Món bán chạy nhất', best ? best[0] : 'Chưa có', best ? `${best[1]} suất hôm nay` : 'Chưa có đơn hôm nay')}
+  </div>
+  <div class="mt-5 grid xl:grid-cols-5 gap-5">
+    <section class="the p-5 xl:col-span-3"><h2 class="font-bold">Doanh thu 7 ngày gần nhất</h2><p class="text-sm text-gray-600">Đơn hoàn thành, tính theo ngày giao</p><div class="relative h-72 mt-4"><canvas id="chart-week" role="img" aria-label="Biểu đồ cột doanh thu 7 ngày gần nhất"></canvas></div></section>
+    <section class="the xl:col-span-2"><div class="p-5 pb-2 flex items-center justify-between gap-3"><h2 class="font-bold">Đơn cần xử lý gấp</h2><button data-act="tab" data-id="orders" class="text-sm font-semibold text-cam-nhan underline underline-offset-4">Xem tất cả đơn</button></div>
+      ${urgent.map((o) => `<div class="px-5 py-3 border-t border-vien flex items-center gap-3"><button data-act="order" data-id="${esc(o.id)}" class="flex-1 min-w-0 text-left"><span class="block font-semibold truncate">${vnd(o.total)}, ${esc(o.customer.name)}</span><span class="block text-sm text-gray-600 truncate">${esc(o.slot)} ngày ${dmy(o.deliveryDate).slice(0, 5)}, ${esc(o.customer.address)}</span></button>${statusSelect(o)}</div>`).join('') || empty('Không có đơn nào đang chờ', 'Đơn mới sẽ hiện ở đây.')}</section>
+  </div>`;
+};
+after.home = () => {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i - 6));
+  const data = days.map((d) => shop.orders.filter((o) => o.deliveryDate === ymd(d) && o.status === 'done').reduce((s, o) => s + o.total, 0));
+  drawChart('chart-week', { type: 'bar', data: { labels: days.map((d) => [d.getDay() ? `T${d.getDay() + 1}` : 'CN', `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`]), datasets: [{ label: 'Doanh thu', data, backgroundColor: '#EA580C', borderRadius: 4, maxBarThickness: 44 }] } });
+};
+
+const shortMoney = (n) => (Math.abs(n) >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '').replace('.', ',') + ' tr' : Math.round(n / 1000) + 'K');
+function drawChart(id, cfg) {
+  if (typeof Chart !== 'function') { $('#' + id).parentElement.innerHTML = '<p class="text-gray-600">Không tải được Chart.js. Kiểm tra mạng rồi tải lại trang.</p>'; return; }
+  Chart.defaults.font.family = '"Be Vietnam Pro", sans-serif'; Chart.defaults.color = '#4B5563';
+  const many = cfg.data.datasets.length > 1;
+  charts[id] = new Chart($('#' + id), { ...cfg, options: { responsive: true, maintainAspectRatio: false, animation: { duration: 250 }, interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { display: many, position: 'top', align: 'start', labels: { usePointStyle: true, boxHeight: 7, padding: 16 } }, tooltip: { backgroundColor: '#1F2937', padding: 11, callbacks: { label: (c) => ` ${c.dataset.label}: ${vnd(c.raw)}`.replace(': -', ': −') } } },
+    scales: { x: { grid: { display: false }, border: { color: '#D1D5DB' }, ticks: { maxRotation: 0, font: { size: 11 } } }, y: { beginAtZero: true, border: { display: false }, grid: { color: (c) => (c.tick.value === 0 ? '#9CA3AF' : '#EEF0F2') }, ticks: { maxTicksLimit: 6, callback: shortMoney } } } } });
+}
+
+/* ==========================================================================
+   7. TAB ĐƠN HÀNG
+   ========================================================================== */
+const slotList = () => [...new Set([...shop.settings.lunchSlots, ...shop.settings.dinnerSlots, ...shop.orders.filter((o) => !view.orders.date || o.deliveryDate === view.orders.date).map((o) => o.slot)])].sort();
+function filteredOrders(skipStatus) {
+  const v = view.orders, q = noAccent(v.q.trim());
+  return shop.orders.filter((o) => (!v.date || o.deliveryDate === v.date) && (v.slot === 'all' || o.slot === v.slot) && (skipStatus || v.status === 'all' || o.status === v.status)
+    && (!q || noAccent(`${o.id} ${o.customer.name} ${o.customer.phone} ${o.customer.address}`).includes(q)));
+}
+const itemLines = (o) => o.items.map((i) => { const more = [i.rice && i.rice.id !== 'vua' && i.rice.name, ...i.toppings.map((t) => t.name)].filter(Boolean); return `<li><span class="font-semibold">${i.qty} x ${esc(i.name)}</span>${more.length ? `<span class="text-gray-600"> + ${esc(more.join(', '))}</span>` : ''}${i.forName ? `<span class="text-gray-600"> (${esc(i.forName)})</span>` : ''}${i.note ? `<span class="block text-sm text-red-700 font-medium">Ghi chú: ${esc(i.note)}</span>` : ''}</li>`; }).join('');
+pages.orders = () => {
+  const v = view.orders;
+  return `<div class="flex flex-wrap items-end gap-3">
+      ${field('Ngày giao', `<input type="date" class="nhap !w-auto" data-change="o-date" value="${v.date}">`)}
+      <button data-act="o-today" class="nut ${v.date === ymd() ? '!border-cam-nut !text-cam-nhan' : ''}">Hôm nay</button><button data-act="o-all" class="nut ${v.date ? '' : '!border-cam-nut !text-cam-nhan'}">Mọi ngày</button>
+      ${field('Khung giờ giao', `<select class="nhap !w-auto" data-change="o-slot"><option value="all">Tất cả khung giờ</option>${slotList().map((s) => `<option ${v.slot === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>`)}
+      ${field('Tìm đơn', `<input type="search" id="o-search" class="nhap" placeholder="Tên, SĐT, mã đơn" value="${esc(v.q)}">`, '', 'flex-1 min-w-[9rem] max-w-xs')}
+      <div class="flex flex-wrap gap-2 xl:ml-auto"><button data-act="zalo-in" class="nut">${icon('clipboard-paste', 'w-4 h-4')}Nhập đơn từ Zalo</button><button data-act="kitchen" class="nut chinh">${icon('chef-hat', 'w-4 h-4')}Tổng hợp bếp</button></div></div>
+    <div id="o-list"></div>`;
+};
+after.orders = () => { renderOrders(); $('#o-search').addEventListener('input', (e) => { view.orders.q = e.target.value; renderOrders(); }); };
+function renderOrders() {
+  const v = view.orders, base = filteredOrders(true), list = filteredOrders().slice(0, 200), all = { all: 'Tất cả', ...STATUSES };
+  $('#o-list').innerHTML = `<div class="no-bar mt-4 flex gap-1 overflow-x-auto" role="group" aria-label="Lọc trạng thái">${Object.entries(all).map(([k, n]) => `<button class="loc" data-act="o-status" data-id="${k}" aria-pressed="${v.status === k}">${n} (${k === 'all' ? base.length : base.filter((o) => o.status === k).length})</button>`).join('')}</div>
+    <div class="the mt-3 md:overflow-x-auto">${list.length ? `<table class="bang the-hoa"><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Địa chỉ</th><th>Chi tiết món</th><th class="so">Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th></tr></thead><tbody>
+      ${list.map((o) => `<tr><td><button data-act="order" data-id="${esc(o.id)}" class="font-bold text-cam-nhan underline underline-offset-4 whitespace-nowrap">${esc(o.id)}</button><span class="block text-sm text-gray-600 whitespace-nowrap">${v.date ? '' : dmy(o.deliveryDate).slice(0, 5) + ', '}${esc(o.slot)}</span></td>
+        <td><span class="font-semibold">${esc(o.customer.name)}</span><a href="tel:${esc(o.customer.phone)}" class="block text-gray-600">${esc(o.customer.phone)}</a></td><td class="md:min-w-[10rem]">${esc(o.customer.address)}${o.note ? `<span class="block text-sm text-gray-600">Lời nhắn: ${esc(o.note)}</span>` : ''}</td>
+        <td class="md:min-w-[17rem]"><ul class="grid gap-1">${itemLines(o)}</ul></td><td class="so font-bold" data-nhan="Tổng tiền">${vnd(o.total)}</td>
+        <td data-nhan="Thanh toán"><span><span class="font-medium whitespace-nowrap">${o.paymentMethod === 'qr' ? 'Chuyển khoản' : 'COD'}</span><label class="flex items-center gap-1.5 text-sm mt-1 whitespace-nowrap cursor-pointer"><input type="checkbox" class="w-4 h-4 accent-green-700" data-change="money" data-id="${esc(o.id)}" ${o.moneyReceived ? 'checked' : ''}>Đã nhận tiền</label></span></td><td data-nhan="Trạng thái">${statusSelect(o)}</td></tr>`).join('')}</tbody></table>`
+    : empty('Không có đơn nào khớp bộ lọc', 'Đổi ngày, khung giờ hoặc nhập đơn khách gửi qua Zalo.', '<button data-act="o-all" class="nut">Xem mọi ngày</button>')}</div>${filteredOrders().length > 200 ? '<p class="goi-y">Đang hiện 200 đơn mới nhất. Lọc theo ngày để xem đơn cũ hơn.</p>' : ''}`;
+}
+function setStatus(id, status) {
+  const o = shop.orders.find((x) => x.id === id); if (!o) return; o.status = status;
+  if (status === 'done') stampCost(o); if (status === 'cancelled') o.moneyReceived = false;
+  save('orders'); render(); toast(`Đơn ${id}: ${STATUSES[status]}`);
+}
+function orderModal(id) {
+  const o = shop.orders.find((x) => x.id === id); if (!o) return;
+  const row = (a, b, c = '') => `<div class="flex justify-between gap-4 ${c}"><dt>${a}</dt><dd class="text-right">${b}</dd></div>`;
+  openModal(`Đơn ${esc(o.id)}`, `<div class="grid sm:grid-cols-2 gap-5"><div><p class="font-bold">${esc(o.customer.name)}</p><p><a class="underline" href="tel:${esc(o.customer.phone)}">${esc(o.customer.phone)}</a></p><p>${esc(o.customer.address)}</p>${o.note ? `<p class="text-gray-600">Lời nhắn: ${esc(o.note)}</p>` : ''}</div>
+    <div><p class="font-bold">${SHIFT_NAMES[o.shift]} ${dmy(o.deliveryDate)}</p><p>Giao ${esc(o.slot)}</p><p>${PAY_NAMES[o.paymentMethod]}, ${o.moneyReceived ? 'đã nhận tiền' : 'chưa nhận tiền'}</p><p class="mt-2">${statusSelect(o)}</p></div></div>
+    <ul class="mt-5 grid gap-2 border-t border-vien pt-4">${itemLines(o)}</ul>
+    <dl class="mt-4 border-t border-vien pt-4 grid gap-1">${row('Tiền món', vnd(o.subtotal))}${row('Phí ship', o.shipFee ? vnd(o.shipFee) : 'Freeship')}${o.voucherCode ? row(`Mã ${esc(o.voucherCode)}`, '-' + vnd(o.discount + o.shipDiscount)) : ''}${row('Tổng cộng', vnd(o.total), 'font-extrabold text-lg')}</dl>`,
+  `<button data-act="order-del" data-id="${esc(o.id)}" class="nut mr-auto text-red-700">${icon('trash-2', 'w-4 h-4')}Xóa đơn</button><button data-act="order-copy" data-id="${esc(o.id)}" class="nut">${icon('copy', 'w-4 h-4')}Copy đơn</button><button class="nut chinh" data-close="modal-layer">Xong</button>`);
+}
+
+/* ---------- Tổng hợp bếp: cộng dồn món của đơn chờ xác nhận + đang nấu ---------- */
+function kitchenData() {
+  const v = view.orders, list = shop.orders.filter((o) => (!v.date || o.deliveryDate === v.date) && (v.slot === 'all' || o.slot === v.slot) && ['pending', 'cooking'].includes(o.status));
+  const dishes = {}, tops = {};
+  list.forEach((o) => o.items.forEach((i) => {
+    const d = (dishes[i.productId] ??= { name: i.name, cat: i.category, qty: 0, it: 0, them: 0, notes: [] }); d.qty += i.qty;
+    if (i.rice?.id === 'it') d.it += i.qty; if (i.rice?.id === 'them') d.them += i.qty; if (i.note) d.notes.push(`${i.qty} suất ${i.note.toLowerCase()} (${o.id})`);
+    i.toppings.forEach((t) => { tops[t.name] = (tops[t.name] || 0) + i.qty; });
+  }));
+  return { list, dishes: Object.values(dishes).sort((a, b) => (a.cat === 'nuoc') - (b.cat === 'nuoc') || b.qty - a.qty), tops: Object.entries(tops).sort((a, b) => b[1] - a[1]),
+    when: `${v.date ? dmy(v.date) : 'Mọi ngày'}, ${v.slot === 'all' ? 'tất cả khung giờ' : v.slot}`, waiting: list.filter((o) => o.status === 'pending').length };
+}
+function kitchenModal() {
+  const k = kitchenData();
+  openModal('Tổng hợp bếp', `<p class="font-semibold">${esc(k.when)}</p><p class="text-gray-600">${k.list.length} đơn chờ xác nhận và đang nấu. Đơn đang giao, đã xong, đã hủy không tính.</p>
+    ${k.list.length ? `<ul class="mt-4 border-t border-vien">${k.dishes.map((d) => `<li class="py-3 border-b border-vien flex gap-4"><span class="text-3xl font-extrabold leading-none w-12 shrink-0 text-right text-cam-nut">${d.qty}</span><span><span class="font-bold text-lg leading-tight">${esc(d.name)}</span>${d.them || d.it ? `<span class="block text-gray-700">${[d.them && `${d.them} thêm cơm`, d.it && `${d.it} ít cơm`].filter(Boolean).join(', ')}</span>` : ''}${d.notes.map((n) => `<span class="block text-red-700 font-medium">${esc(n)}</span>`).join('')}</span></li>`).join('')}</ul>
+      ${k.tops.length ? `<h3 class="mt-5 font-bold">Topping</h3><ul class="mt-2 grid grid-cols-2 gap-2">${k.tops.map(([n, q]) => `<li class="bg-nen rounded-[10px] px-3 py-2"><strong class="text-lg">${q}</strong> ${esc(n)}</li>`).join('')}</ul>` : ''}` : empty('Không có món nào cần nấu', 'Chọn ngày hoặc khung giờ khác rồi mở lại.')}`,
+  k.list.length ? `${k.waiting ? `<button data-act="k-cook" class="nut mr-auto">Chuyển ${k.waiting} đơn chờ sang Đang nấu</button>` : ''}<button data-act="k-copy" class="nut">${icon('copy', 'w-4 h-4')}Copy</button><button data-act="k-print" class="nut chinh">${icon('printer', 'w-4 h-4')}In cho bếp</button>` : '');
+}
+
+/* ---------- Đọc ngược tin nhắn Zalo thành đơn (mẫu chữ do orderToText() tạo ra) ---------- */
+function parseOrderText(text) {
+  const lines = text.replace(/\r/g, '').split('\n').map((l) => l.trim()), get = (re) => { for (const l of lines) { const m = l.match(re); if (m) return m; } return null; };
+  const money = (s) => Number(s.replace(/\D/g, '')), warn = [];
+  const id = get(/^Mã đơn:\s*([\w-]+)$/)?.[1], who = get(/^Khách:\s*(.+?)\s*-\s*(\+?\d[\d\s.]{8,})$/), addr = get(/^Địa chỉ:\s*(.+)$/)?.[1], when = get(/^Giao:\s*(Ca trưa|Ca tối),\s*(\d{2})\/(\d{2})\/(\d{4}),\s*(.+)$/);
+  if (!id || !who || !addr || !when) return { error: 'Tin nhắn thiếu mã đơn, tên khách, địa chỉ hoặc giờ giao. Hãy copy nguyên cả tin nhắn từ dòng "ĐƠN HÀNG".' };
+  if (shop.orders.some((o) => o.id === id)) return { error: `Đơn ${id} đã có trong danh sách rồi.` };
+  const items = [], rice = riceOptions(shop); let cur = null;
+  for (const l of lines) {
+    let m;
+    if ((m = l.match(/^(\d+) x (.+):\s*([\d.]+)đ$/))) {
+      const qty = Math.max(1, Number(m[1])), p = shop.products.find((x) => x.name === m[2]);
+      if (!p) warn.push(`Món "${m[2]}" không có trong thực đơn, tạm lấy giá trong tin nhắn.`);
+      cur = { productId: p?.id || 'khac', name: m[2], category: p?.category || 'suon', servings: p ? p.servings : 1, qty, basePrice: p ? p.price : money(m[3]) / qty, rice: p && !['nuoc', 'combo'].includes(p.category) ? { ...rice[0] } : null, toppings: [], note: '', forName: '' }; items.push(cur);
+    } else if (/^(Tiền món|Phí ship|TỔNG|Thanh toán):/.test(l)) cur = null;
+    else if (cur && (m = l.match(/^Lượng cơm:\s*(.+)$/))) cur.rice = { ...(rice.find((r) => r.name === m[1]) || rice[0]) };
+    else if (cur && (m = l.match(/^Topping:\s*(.+)$/))) m[1].split(', ').forEach((n) => { const t = shop.toppings.find((x) => x.name === n); if (t) cur.toppings.push({ id: t.id, name: t.name, price: t.price }); else warn.push(`Topping "${n}" không có trong danh sách.`); });
+    else if (cur && (m = l.match(/^Người ăn:\s*(.+)$/))) cur.forName = m[1];
+    else if (cur && (m = l.match(/^Ghi chú:\s*(.+)$/))) cur.note = m[1];
+  }
+  if (!items.length) return { error: 'Không thấy món nào trong tin nhắn.' };
+  items.forEach((i) => { i.unitPrice = i.basePrice + (i.rice?.price || 0) + i.toppings.reduce((s, t) => s + t.price, 0); });
+  const code = get(/^Mã (\w+):\s*-/)?.[1] || '', p = priceOrder(items, code, shop); if (p.voucherError) warn.push(p.voucherError);
+  const said = money(get(/^TỔNG:\s*([\d.]+)đ$/)?.[1] || '0'); if (said !== p.total) warn.push(`Tin nhắn ghi tổng ${vnd(said)}, tính theo giá hiện tại là ${vnd(p.total)}. Đơn sẽ lưu theo giá hiện tại, bạn nên hỏi lại khách.`);
+  return { warn, order: { id, createdAt: new Date().toISOString(), deliveryDate: `${when[4]}-${when[3]}-${when[2]}`, shift: when[1] === 'Ca trưa' ? 'lunch' : 'dinner', slot: when[5], customer: { name: who[1], phone: who[2].replace(/[\s.]/g, ''), address: addr }, note: get(/^Lời nhắn:\s*(.+)$/)?.[1] || '', items,
+    subtotal: p.subtotal, shipFee: p.shipFee, voucherCode: p.voucherError ? '' : code, discount: p.discount, shipDiscount: p.shipDiscount, total: p.total, paymentMethod: get(/^Thanh toán:\s*(.+)$/)?.[1].startsWith('Chuyển') ? 'qr' : 'cod', moneyReceived: false, status: 'pending', source: 'zalo' } };
+}
+let zaloDraft = null;
+function zaloModal() {
+  zaloDraft = null;
+  openModal('Nhập đơn từ Zalo', `<p class="text-gray-600">Khách đặt trên điện thoại của họ rồi gửi tin nhắn đơn qua Zalo. Copy nguyên tin nhắn đó, dán vào đây để đưa đơn vào hệ thống.</p><textarea id="zalo-text" class="nhap mt-3" rows="9" data-autofocus aria-label="Nội dung tin nhắn" placeholder="ĐƠN HÀNG CƠM NHÀ HUST&#10;Mã đơn: ..."></textarea><div id="zalo-view" class="mt-3"></div>`,
+    '<button class="nut" data-close="modal-layer">Đóng</button><button data-act="zalo-save" id="zalo-save" class="nut chinh disabled:opacity-50" disabled>Thêm vào danh sách đơn</button>');
+  $('#zalo-text').addEventListener('input', (e) => {
+    const r = e.target.value.trim() ? parseOrderText(e.target.value) : {}; zaloDraft = r.order || null; $('#zalo-save').disabled = !r.order;
+    $('#zalo-view').innerHTML = r.error ? `<p class="text-red-700 font-medium">${esc(r.error)}</p>` : r.order ? `<div class="bg-nen rounded-[10px] p-4"><p class="font-bold">${esc(r.order.customer.name)}, ${vnd(r.order.total)}</p><p class="text-gray-600">${dmy(r.order.deliveryDate)}, ${esc(r.order.slot)}, ${esc(r.order.customer.address)}</p><ul class="mt-2">${itemLines(r.order)}</ul></div>${r.warn.map((w) => `<p class="mt-2 text-red-700 font-medium">${esc(w)}</p>`).join('')}` : '';
+  });
+}
+
+/* ==========================================================================
+   8. TAB DOANH THU & LỢI NHUẬN
+   ========================================================================== */
+let report = null;
+pages.finance = () => {
+  const v = view.fin, r = (report = analyse()), x = r.sum, f = shop.settings.finance, profit = profitOf(x), margin = x.net ? (profit / x.net * 100).toFixed(1).replace('.', ',') : '0';
+  const seg = (act, map, cur) => `<div class="inline-flex flex-wrap bg-white border border-gray-300 rounded-[10px] p-0.5">${Object.entries(map).map(([k, n]) => `<button class="loc !h-9 !rounded-lg !px-2 sm:!px-3.5 !text-[.85rem] sm:!text-[.9rem]" data-act="${act}" data-id="${k}" aria-pressed="${cur === k}">${n}</button>`).join('')}</div>`;
+  const line = (a, b, c = '') => `<div class="flex justify-between gap-4 ${c}"><dt>${a}</dt><dd class="whitespace-nowrap">${b}</dd></div>`;
+  const card = (title, value, rows, cls = '') => `<section class="the p-5 ${cls}"><h2 class="text-sm font-medium text-gray-600">${title}</h2><p class="mt-1 text-2xl font-extrabold tracking-tight">${value}</p><dl class="mt-3 pt-3 border-t border-vien grid gap-1 text-sm text-gray-700">${rows}</dl></section>`;
+  const guess = shop.products.filter((p) => p.cost == null).length;
+  return `<div class="flex flex-wrap items-center gap-3">
+      ${seg('f-preset', { today: 'Hôm nay', '7d': '7 ngày qua', month: 'Tháng này', custom: 'Tùy chọn' }, v.preset)}
+      ${v.preset === 'custom' ? `<label class="flex items-center gap-2 text-sm">Từ ngày <input type="date" class="nhap !w-auto" data-change="f-from" value="${r.from}"></label><label class="flex items-center gap-2 text-sm">Đến ngày <input type="date" class="nhap !w-auto" data-change="f-to" value="${r.to}"></label>` : ''}
+      <select class="nhap !w-auto" data-change="f-shift" aria-label="Ca bán">${options({ all: 'Tất cả ca', ...SHIFT_NAMES }, v.shift)}</select>
+      <select class="nhap !w-auto" data-change="f-pay" aria-label="Phương thức thanh toán">${options({ all: 'Mọi cách thanh toán', ...PAY_NAMES }, v.pay)}</select>
+      <div class="flex flex-wrap gap-2 xl:ml-auto"><button data-act="csv" data-id="," class="nut">${icon('download', 'w-4 h-4')}CSV</button><button data-act="csv" data-id=";" class="nut" title="Dùng khi Excel dồn mọi cột vào một ô">CSV cho Excel VN</button><button data-act="fin-json" class="nut">JSON</button></div></div>
+    <div class="mt-3 flex flex-wrap items-center gap-x-7 gap-y-3">
+      <label class="flex items-center gap-2.5 font-medium text-sm cursor-pointer">${toggle('f-open', 'x', v.open, 'Bao gồm đơn chưa hoàn thành')}Bao gồm đơn đang giao / chờ xác nhận</label>
+      <div class="flex flex-wrap items-center gap-2.5 text-sm"><span class="font-medium">Tính chi phí</span>${seg('f-cost', { estimate: 'Theo định mức', ledger: 'Theo sổ chi' }, v.cost)}</div></div>
+    <p class="mt-2 text-sm text-gray-600">${dmy(r.from)}${r.oneDay ? '' : ' đến ' + dmy(r.to)}, ${x.orders} đơn, ${x.servings} suất. ${v.cost === 'estimate' ? 'Giá vốn, đóng gói và ship ước tính theo mức bạn cài cho từng món; quảng cáo và chi khác lấy từ sổ.' : 'Mọi chi phí lấy đúng số tiền đã ghi trong sổ chi bên dưới.'}${r.narrow ? ' Vì đang lọc theo ca hoặc cách thanh toán, chi phí trong sổ được chia theo tỷ lệ doanh thu.' : ''}</p>
+
+    <div class="mt-4 grid md:grid-cols-2 2xl:grid-cols-4 gap-4">
+      ${card('Tổng doanh thu gộp', vnd(x.gross), line('Tiền món', vnd(x.items)) + line('Phí ship thu của khách', vnd(x.ship)) + line('Voucher đã giảm', '-' + vnd(x.voucher)))}
+      ${card('Doanh thu thuần thực nhận', vnd(x.net), line('Đã trừ voucher', vnd(x.voucher)) + line(`Đơn hủy, không tính (${r.cancelled.length})`, vnd(r.cancelled.reduce((s, o) => s + o.total, 0))) + line('Trung bình mỗi đơn', vnd(x.orders ? x.net / x.orders : 0)))}
+      ${card('Giá vốn và chi phí', vnd(costOf(x)), line('Giá vốn món, topping', vnd(x.cogs)) + line('Đóng gói', vnd(x.pack)) + line('Ship, xăng xe', vnd(x.shipCost)) + line('Quảng cáo, chi khác', vnd(x.other)))}
+      ${card('Lợi nhuận ròng', `<span class="${profit < 0 ? 'text-red-700' : 'text-green-800'}">${profit < 0 ? '-' : ''}${vnd(Math.abs(profit))}</span>`, line('Biên lợi nhuận', `${margin}%`, 'font-bold text-muc') + `<div class="text-gray-600">= ${vnd(x.net)} - ${vnd(x.cogs)} - ${vnd(x.pack)} - ${vnd(x.shipCost)} - ${vnd(x.other)}</div>`)}
+    </div>
+
+    <section class="the p-5 mt-4"><h2 class="font-bold">Doanh thu, chi phí và lợi nhuận theo ${r.oneDay ? 'ca' : 'ngày'}</h2><div class="relative h-80 mt-3"><canvas id="chart-fin" role="img" aria-label="Biểu đồ doanh thu thuần, chi phí và lợi nhuận"></canvas></div>
+      <details class="mt-3"><summary class="text-sm font-semibold cursor-pointer w-fit">Xem dạng bảng</summary><div class="overflow-x-auto mt-2"><table class="bang"><thead><tr><th>${r.oneDay ? 'Ca' : 'Ngày'}</th><th class="so">Đơn</th><th class="so">Doanh thu thuần</th><th class="so">Chi phí</th><th class="so">Lợi nhuận</th></tr></thead><tbody>${r.groups.map((g) => `<tr><td>${g.label}</td><td class="so">${g.orders}</td><td class="so">${vnd(g.net)}</td><td class="so">${vnd(costOf(g))}</td><td class="so">${vnd(profitOf(g))}</td></tr>`).join('')}</tbody></table></div></details></section>
+
+    <div class="mt-4 grid xl:grid-cols-5 gap-4 items-start">
+      <section class="the xl:col-span-3 overflow-hidden"><div class="p-5 pb-3"><h2 class="font-bold">Hiệu quả theo món</h2><p class="text-sm text-gray-600">Chưa trừ voucher, đóng gói và ship.${guess ? ` Món có dấu * chưa nhập giá vốn, đang tính ${f.cogsPercent}% giá bán.` : ''}</p></div>
+        ${r.rows.length ? `<div class="overflow-x-auto"><table class="bang gon"><thead><tr><th>Món</th><th class="so">Số suất</th><th class="so">Doanh thu</th><th class="so">Giá vốn</th><th class="so">Lãi gộp</th><th class="so">Tỷ trọng</th></tr></thead><tbody>${r.rows.map((d) => `<tr><td class="font-medium min-w-[9rem]">${esc(d.name)}${d.guess ? ' *' : ''}</td><td class="so">${d.qty}</td><td class="so">${vnd(d.revenue)}</td><td class="so">${vnd(d.cost)}</td><td class="so font-semibold">${vnd(d.revenue - d.cost)}</td><td class="so">${(d.revenue / x.items * 100).toFixed(1).replace('.', ',')}%</td></tr>`).join('')}</tbody>
+          <tfoot><tr><td>Cộng</td><td class="so"></td><td class="so">${vnd(x.items)}</td><td class="so">${vnd(r.rows.reduce((s, d) => s + d.cost, 0))}</td><td class="so">${vnd(r.rows.reduce((s, d) => s + d.revenue - d.cost, 0))}</td><td class="so">100%</td></tr></tfoot></table></div>` : empty('Chưa có đơn hoàn thành trong khoảng này', 'Đổi khoảng ngày hoặc bật "Bao gồm đơn đang giao / chờ xác nhận".')}</section>
+      <div class="xl:col-span-2 grid gap-4">
+        <section class="the overflow-hidden"><h2 class="font-bold p-5 pb-2">Đối soát tiền</h2>${r.pay.map((p) => `<div class="px-5 py-4 border-t border-vien"><div class="flex justify-between font-semibold"><p>${PAY_NAMES[p.m]} <span class="font-normal text-gray-600">(${p.n} đơn)</span></p><p>${vnd(p.total)}</p></div>
+          <dl class="mt-1 text-sm grid gap-0.5">${line(p.m === 'cod' ? 'Shipper đã nộp' : 'Đã vào tài khoản', vnd(p.got))}${line(p.m === 'cod' ? 'Cần thu từ shipper' : 'Chưa thấy tiền về', `${vnd(p.left)} (${p.leftN} đơn)`, p.left ? 'font-bold text-red-700' : '')}</dl>${p.left ? `<button data-act="settle" data-id="${p.m}" class="nut mt-3 !h-9">Đánh dấu đã nhận đủ</button>` : ''}</div>`).join('')}</section>
+        <section class="the overflow-hidden"><div class="p-5 pb-2"><h2 class="font-bold">Định mức và tiền chi thật</h2><p class="text-sm text-gray-600">Chi thật cao hơn nhiều nghĩa là giá vốn đang nhập thấp quá, hoặc đi chợ bị dư.</p></div><table class="bang gon"><thead><tr><th></th><th class="so">Định mức</th><th class="so">Đã chi</th></tr></thead><tbody>
+          ${[['Nguyên liệu', r.plan.cogs, r.ledger.nguyenlieu], ['Đóng gói', r.plan.pack, r.ledger.baobi], ['Ship, xăng xe', r.plan.shipCost, r.ledger.xangxe]].map(([n, a, b]) => `<tr><td>${n}</td><td class="so">${vnd(a)}</td><td class="so ${b > a * 1.1 ? 'font-bold text-red-700' : ''}">${vnd(b)}</td></tr>`).join('')}</tbody></table></section>
+      </div></div>
+
+    <section class="the mt-4 overflow-hidden"><div class="p-5 flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-bold">Sổ chi phí phát sinh</h2><p class="text-sm text-gray-600">Các khoản chi trong khoảng ngày đang chọn</p></div><button data-act="exp-edit" class="nut chinh">${icon('plus', 'w-4 h-4')}Thêm khoản chi</button></div>${expenseTable(r)}</section>`;
+};
+function expenseTable(r) {
+  const list = shop.expenses.filter((e) => e.date >= r.from && e.date <= r.to).sort((a, b) => b.date.localeCompare(a.date)), total = list.reduce((s, e) => s + e.amount, 0);
+  if (!list.length) return empty('Chưa ghi khoản chi nào', 'Ghi tiền chợ, hộp xốp, xăng xe mỗi ngày để biết lãi thật.');
+  return `<div class="max-h-[26rem] overflow-y-auto border-t border-vien"><table class="bang the-hoa"><thead><tr><th>Ngày</th><th>Loại chi</th><th>Ghi chú</th><th class="so">Số tiền</th><th><span class="sr-only">Thao tác</span></th></tr></thead><tbody>${list.map((e) => `<tr><td class="whitespace-nowrap">${dmy(e.date)}</td><td><span class="inline-flex items-center gap-2 font-medium">${icon(EXPENSE_ICONS[e.category] || 'receipt-text', 'w-4 h-4 text-gray-500')}${EXPENSE_CATS[e.category]}</span></td><td class="text-gray-600">${esc(e.note)}</td><td class="so font-semibold" data-nhan="Số tiền">${vnd(e.amount)}</td>
+    <td class="md:w-px"><span class="flex gap-1"><button data-act="exp-edit" data-id="${esc(e.id)}" class="nut vuong !h-9" aria-label="Sửa khoản chi">${icon('pencil', 'w-4 h-4')}</button><button data-act="exp-del" data-id="${esc(e.id)}" class="nut vuong !h-9" aria-label="Xóa khoản chi">${icon('trash-2', 'w-4 h-4')}</button></span></td></tr>`).join('')}</tbody></table></div><p class="px-5 py-3.5 border-t border-vien flex justify-between font-bold"><span>Tổng đã chi</span><span>${vnd(total)}</span></p>`;
+}
+after.finance = () => {
+  const g = report.groups;
+  drawChart('chart-fin', { data: { labels: g.map((x) => x.label), datasets: [
+    { type: 'line', label: 'Lợi nhuận', data: g.map((x) => Math.round(profitOf(x))), borderColor: '#15803D', backgroundColor: '#15803D', borderWidth: 2, pointRadius: g.length > 20 ? 2 : 4, pointBorderColor: '#fff', pointBorderWidth: 1.5, order: 0 },
+    { type: 'bar', label: 'Doanh thu thuần', data: g.map((x) => Math.round(x.net)), backgroundColor: '#EA580C', borderRadius: 4, maxBarThickness: 34, order: 1 },
+    { type: 'bar', label: 'Chi phí', data: g.map((x) => Math.round(costOf(x))), backgroundColor: '#2A78D6', borderRadius: 4, maxBarThickness: 34, order: 2 }] } });
+};
+function expenseModal(id) {
+  const e = shop.expenses.find((x) => x.id === id) || { date: ymd(), category: 'nguyenlieu', amount: '', note: '' };
+  openModal(id ? 'Sửa khoản chi' : 'Thêm khoản chi', `<form id="f-exp" data-id="${esc(id || '')}" class="grid sm:grid-cols-2 gap-4" novalidate>${field('Ngày chi', input('date', e.date, 'type="date"'))}${field('Loại chi', `<select name="category" class="nhap">${options(EXPENSE_CATS, e.category)}</select>`)}${field('Số tiền (đ)', input('amount', e.amount, 'inputmode="numeric" data-autofocus placeholder="250000"'))}${field('Ghi chú', input('note', e.note, 'maxlength="100" placeholder="Mua ở đâu, mua gì"'))}</form>`,
+    `<button class="nut" data-close="modal-layer">Hủy</button><button form="f-exp" class="nut chinh">${id ? 'Lưu thay đổi' : 'Thêm khoản chi'}</button>`);
+}
+
+/* ---------- Xuất báo cáo ---------- */
+function download(name, content, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function exportCsv(sep) {
+  const r = report, x = r.sum, n = Math.round;
+  // Ô chữ bắt đầu bằng = + - @ bị Excel hiểu là công thức nên thêm dấu nháy đơn phía trước
+  const cell = (v) => { if (typeof v === 'number') return String(v); let s = String(v ?? ''); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return /["\n;,]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const rows = [['BÁO CÁO DOANH THU', shop.settings.brand], ['Từ ngày', dmy(r.from), 'Đến ngày', dmy(r.to)], ['Ca bán', view.fin.shift === 'all' ? 'Tất cả' : SHIFT_NAMES[view.fin.shift], 'Thanh toán', view.fin.pay === 'all' ? 'Tất cả' : PAY_NAMES[view.fin.pay]], ['Đơn được tính', view.fin.open ? 'Hoàn thành, đang giao, đang nấu, chờ xác nhận' : 'Hoàn thành', 'Cách tính chi phí', view.fin.cost === 'ledger' ? 'Theo sổ chi' : 'Theo định mức'], [],
+    ['Chỉ số', 'Số tiền (đ)'], ['Doanh thu gộp', n(x.gross)], ['Voucher', n(x.voucher)], ['Doanh thu thuần', n(x.net)], ['Giá vốn món, topping', n(x.cogs)], ['Đóng gói', n(x.pack)], ['Ship, xăng xe', n(x.shipCost)], ['Quảng cáo, chi khác', n(x.other)], ['Lợi nhuận ròng', n(profitOf(x))], [],
+    [r.oneDay ? 'Ca' : 'Ngày', 'Số đơn', 'Số suất', 'Doanh thu gộp', 'Voucher', 'Doanh thu thuần', 'Chi phí', 'Lợi nhuận'], ...r.groups.map((g) => [g.label, g.orders, g.servings, n(g.gross), n(g.voucher), n(g.net), n(costOf(g)), n(profitOf(g))]), [],
+    ['Món', 'Số suất', 'Doanh thu', 'Giá vốn', 'Lãi gộp'], ...r.rows.map((d) => [d.name, d.qty, n(d.revenue), n(d.cost), n(d.revenue - d.cost)]), [],
+    ['Mã đơn', 'Ngày giao', 'Ca', 'Khung giờ', 'Khách', 'SĐT', 'Địa chỉ', 'Món', 'Tiền món', 'Phí ship', 'Voucher', 'Tổng', 'Thanh toán', 'Đã nhận tiền', 'Trạng thái'],
+    ...r.orders.map((o) => [o.id, dmy(o.deliveryDate), SHIFT_NAMES[o.shift], o.slot, o.customer.name, `'${o.customer.phone}`, o.customer.address, o.items.map((i) => `${i.qty} x ${i.name}`).join(' | '), o.subtotal, o.shipFee, o.discount + o.shipDiscount, o.total, PAY_NAMES[o.paymentMethod], o.moneyReceived ? 'Rồi' : 'Chưa', STATUSES[o.status]])];
+  download(`doanh-thu_${r.from}_${r.to}.csv`, '\ufeff' + rows.map((l) => l.map(cell).join(sep)).join('\r\n'), 'text/csv;charset=utf-8'); toast(`Đã xuất ${r.orders.length} đơn ra file CSV`);
+}
+function exportFinJson() {
+  const r = report; download(`doanh-thu_${r.from}_${r.to}.json`, JSON.stringify({ boLoc: { ...view.fin, from: r.from, to: r.to }, tongHop: { ...r.sum, profit: profitOf(r.sum) }, theoKy: r.groups, theoMon: r.rows, doiSoat: r.pay, donHang: r.orders }, null, 2), 'application/json'); toast('Đã xuất báo cáo JSON');
+}
+
+/* ==========================================================================
+   9. TAB THỰC ĐƠN
+   ========================================================================== */
+pages.menu = () => `<div class="flex flex-wrap gap-3"><input type="search" id="m-search" class="nhap flex-1 min-w-[11rem] max-w-sm" placeholder="Tìm món" aria-label="Tìm món" value="${esc(view.menu.q)}"><select class="nhap !w-auto" data-change="m-cat" aria-label="Danh mục">${options({ all: 'Tất cả danh mục', ...Object.fromEntries(CATEGORIES.map((c) => [c.id, c.name])) }, view.menu.cat)}</select><button data-act="p-edit" class="nut chinh sm:ml-auto">${icon('plus', 'w-4 h-4')}Thêm món mới</button></div><div id="m-list" class="mt-4"></div>`;
+after.menu = () => { renderMenu(); $('#m-search').addEventListener('input', (e) => { view.menu.q = e.target.value; renderMenu(); }); };
+function renderMenu() {
+  const q = noAccent(view.menu.q.trim()), list = shop.products.filter((p) => (view.menu.cat === 'all' || p.category === view.menu.cat) && (!q || noAccent(p.name).includes(q))), off = shop.products.filter((p) => !p.available).length;
+  $('#m-list').innerHTML = `<p class="text-sm text-gray-600 mb-3">${list.length} món${off ? `, ${off} món đang báo hết hàng` : ''}</p>${list.length ? `<div class="grid sm:grid-cols-2 2xl:grid-cols-3 gap-3">${list.map((p) => `<article class="the p-3 flex gap-3.5"><img src="${esc(photo(p.image, 240, 240))}" alt="" loading="lazy" class="w-24 h-24 rounded-[10px] object-cover bg-cam-nhat ${p.available ? '' : 'grayscale opacity-60'}">
+    <div class="flex-1 min-w-0 flex flex-col"><p class="font-bold leading-snug">${esc(p.name)}</p><p class="text-sm text-gray-600">${esc(catOf(p.category).name)}${p.badge !== 'none' ? ', ' + BADGES[p.badge] : ''}</p>
+      <p class="mt-0.5"><strong>${vnd(p.price)}</strong>${p.oldPrice ? ` <s class="text-sm text-gray-500">${vnd(p.oldPrice)}</s>` : ''} <span class="text-sm ${p.cost == null ? 'text-red-700' : 'text-gray-600'}">${p.cost == null ? 'chưa nhập giá vốn' : 'vốn ' + vnd(p.cost)}</span></p>
+      <div class="mt-auto pt-2 flex items-center gap-2"><label class="flex items-center gap-2 text-sm font-medium mr-auto cursor-pointer">${toggle('p-on', p.id, p.available, `${p.name} còn hàng`)}${p.available ? 'Còn hàng' : 'Hết hàng'}</label><button data-act="p-edit" data-id="${esc(p.id)}" class="nut vuong !h-9" aria-label="Sửa ${esc(p.name)}">${icon('pencil', 'w-4 h-4')}</button><button data-act="p-del" data-id="${esc(p.id)}" class="nut vuong !h-9" aria-label="Xóa ${esc(p.name)}">${icon('trash-2', 'w-4 h-4')}</button></div></div></article>`).join('')}</div>` : `<div class="the">${empty('Không tìm thấy món nào', 'Thử từ khóa khác hoặc thêm món mới.')}</div>`}`;
+}
+function productModal(id) {
+  const p = productOf(id) || { name: '', category: 'suon', price: '', oldPrice: 0, cost: null, servings: 1, kcal: 0, badge: 'none', image: '', desc: '' };
+  openModal(id ? 'Sửa món' : 'Thêm món mới', `<form id="f-product" data-id="${esc(id || '')}" class="grid sm:grid-cols-2 gap-4" novalidate>
+    ${field('Tên món', input('name', p.name, 'maxlength="60" data-autofocus'), '', 'sm:col-span-2')}
+    ${field('Danh mục', `<select name="category" class="nhap">${options(Object.fromEntries(CATEGORIES.map((c) => [c.id, c.name])), p.category)}</select>`)}${field('Nhãn', `<select name="badge" class="nhap">${options(BADGES, p.badge)}</select>`)}
+    ${field('Giá bán (đ)', input('price', p.price, 'inputmode="numeric" placeholder="35000"'))}${field('Giá gốc (đ)', input('oldPrice', p.oldPrice || '', 'inputmode="numeric"'), 'Hiện gạch ngang. Để trống nếu không giảm giá.')}
+    ${field('Giá vốn (đ)', input('cost', p.cost ?? '', 'inputmode="numeric"'), `Chỉ bạn thấy. Để trống thì tính ${shop.settings.finance.cogsPercent}% giá bán.`)}${field('Số suất tính freeship', input('servings', p.servings, 'type="number" min="0" max="20"'), 'Cơm = 1, combo 3 người = 3, đồ uống = 0.')}
+    ${field('Mô tả ngắn', `<textarea name="desc" class="nhap" rows="2" maxlength="140">${esc(p.desc)}</textarea>`, 'Món phụ đi kèm: canh, rau xào, đồ chua.', 'sm:col-span-2')}
+    <div class="sm:col-span-2 flex gap-4"><div class="flex-1 grid gap-4 content-start">${field('Link ảnh', input('image', p.image, 'type="url" placeholder="https://..."'))}${field('Số kcal', input('kcal', p.kcal || '', 'inputmode="numeric"'), 'Không bắt buộc.')}</div><div><span class="nhan">Xem trước</span><img id="p-preview" src="${esc(photo(p.image, 320))}" alt="Ảnh xem trước" class="w-36 sm:w-44 aspect-[4/3] object-cover rounded-[10px] bg-cam-nhat"></div></div></form>`,
+  `<button class="nut" data-close="modal-layer">Hủy</button><button form="f-product" class="nut chinh">${id ? 'Lưu thay đổi' : 'Thêm món'}</button>`);
+  $('#f-product').elements.image.addEventListener('input', (e) => { $('#p-preview').src = photo(e.target.value.trim(), 320); });
+}
+
+/* ==========================================================================
+   10. TAB TOPPING & THỰC ĐƠN TUẦN
+   ========================================================================== */
+pages.week = () => {
+  const dishes = shop.products.filter((p) => !catOf(p.category).daily);
+  return `<div class="grid xl:grid-cols-5 gap-5 items-start"><section class="the xl:col-span-2 overflow-hidden"><div class="p-5 flex items-center justify-between gap-3"><h2 class="font-bold">Topping gọi thêm</h2><button data-act="t-edit" class="nut chinh">${icon('plus', 'w-4 h-4')}Thêm topping</button></div>
+      ${shop.toppings.map((t) => `<div class="px-5 py-3 border-t border-vien flex items-center gap-3"><div class="flex-1 min-w-0"><p class="font-semibold">${esc(t.name)}</p><p class="text-sm text-gray-600">+${vnd(t.price)}${t.cost != null ? ', vốn ' + vnd(t.cost) : ''}${t.type === 'rice' ? ', nằm trong mục Lượng cơm' : ''}</p></div>${toggle('t-on', t.id, t.available, `${t.name} còn hàng`)}<button data-act="t-edit" data-id="${esc(t.id)}" class="nut vuong !h-9" aria-label="Sửa ${esc(t.name)}">${icon('pencil', 'w-4 h-4')}</button>${t.type === 'rice' ? '<span class="w-[2.6rem]"></span>' : `<button data-act="t-del" data-id="${esc(t.id)}" class="nut vuong !h-9" aria-label="Xóa ${esc(t.name)}">${icon('trash-2', 'w-4 h-4')}</button>`}</div>`).join('')}</section>
+    <section class="the xl:col-span-3 overflow-hidden"><div class="p-5"><h2 class="font-bold">Thực đơn tuần</h2><p class="text-sm text-gray-600">Tích các món bán trong từng ngày. Đồ uống và combo bán mỗi ngày nên không cần xếp. Ngày không tích món nào là ngày nghỉ.</p></div><div class="overflow-x-auto border-t border-vien"><table class="bang"><thead><tr><th class="sticky left-0 bg-white">Món</th>${[1, 2, 3, 4, 5].map((d) => `<th class="!text-center">${DAY_NAMES[d]}<span class="block font-normal">${(shop.weekly[d] || []).filter(productOf).length} món</span></th>`).join('')}</tr></thead><tbody>
+      ${dishes.map((p) => `<tr><td class="font-medium min-w-[9.5rem] sticky left-0 bg-white">${esc(p.name)}</td>${[1, 2, 3, 4, 5].map((d) => `<td class="!p-0 text-center align-middle"><label class="grid place-items-center h-12 cursor-pointer hover:bg-cam-nhat"><input type="checkbox" class="w-5 h-5 accent-[#CC4A0B]" data-change="week" data-id="${esc(p.id)}" data-day="${d}" ${(shop.weekly[d] || []).includes(p.id) ? 'checked' : ''} aria-label="${esc(p.name)}, ${DAY_NAMES[d]}"></label></td>`).join('')}</tr>`).join('')}</tbody></table></div></section></div>`;
+};
+function toppingModal(id) {
+  const t = shop.toppings.find((x) => x.id === id) || { name: '', price: '', cost: null };
+  openModal(id ? 'Sửa topping' : 'Thêm topping', `<form id="f-topping" data-id="${esc(id || '')}" class="grid sm:grid-cols-3 gap-4" novalidate>${field('Tên topping', input('name', t.name, 'maxlength="40" data-autofocus'))}${field('Giá bán (đ)', input('price', t.price, 'inputmode="numeric"'))}${field('Giá vốn (đ)', input('cost', t.cost ?? '', 'inputmode="numeric"'), 'Có thể để trống.')}</form>`,
+    `<button class="nut" data-close="modal-layer">Hủy</button><button form="f-topping" class="nut chinh">${id ? 'Lưu thay đổi' : 'Thêm topping'}</button>`);
+}
+
+/* ==========================================================================
+   11. TAB MÃ GIẢM GIÁ
+   ========================================================================== */
+const VOUCHER_TYPES = { cash: 'Giảm tiền mặt', percent: 'Giảm %', freeship: 'Freeship' };
+const voucherText = (v) => (v.type === 'freeship' ? 'Freeship' : v.type === 'percent' ? `Giảm ${v.value}%${v.maxDiscount ? `, tối đa ${vnd(v.maxDiscount)}` : ''}` : `Giảm ${vnd(v.value)}`);
+pages.vouchers = () => `<div class="grid xl:grid-cols-5 gap-5 items-start"><section class="the xl:col-span-3 overflow-hidden"><h2 class="font-bold p-5">Mã đang có</h2>${shop.vouchers.length ? `<table class="bang the-hoa border-t border-vien"><thead><tr><th>Mã</th><th>Ưu đãi</th><th>Điều kiện</th><th class="so">Đã dùng</th><th>Bật</th><th><span class="sr-only">Xóa</span></th></tr></thead><tbody>${shop.vouchers.map((v) => `<tr><td class="font-extrabold">${esc(v.code)}</td><td>${voucherText(v)}</td><td class="text-gray-600">${[v.minOrder && `Đơn từ ${vnd(v.minOrder)}`, v.minServings && `Từ ${v.minServings} suất`].filter(Boolean).join(', ') || 'Không có'}</td><td class="so" data-nhan="Đã dùng">${shop.orders.filter((o) => o.voucherCode === v.code && o.status !== 'cancelled').length} đơn</td><td data-nhan="Bật">${toggle('v-on', v.code, v.active, `Bật mã ${v.code}`)}</td><td class="md:w-px"><button data-act="v-del" data-id="${esc(v.code)}" class="nut vuong !h-9" aria-label="Xóa mã ${esc(v.code)}">${icon('trash-2', 'w-4 h-4')}</button></td></tr>`).join('')}</tbody></table>` : empty('Chưa có mã nào', 'Tạo mã đầu tiên bằng biểu mẫu bên cạnh.')}</section>
+  <section class="the xl:col-span-2 p-5"><h2 class="font-bold">Tạo mã mới</h2><form id="f-voucher" class="mt-4 grid sm:grid-cols-2 gap-4" novalidate>${field('Mã code', input('code', '', 'maxlength="16" class="nhap uppercase" placeholder="TANSV" autocomplete="off"').replace('class="nhap" ', ''), 'Chữ không dấu và số, tự viết hoa.')}${field('Loại giảm', `<select name="type" class="nhap">${options(VOUCHER_TYPES, 'cash')}</select>`)}
+    <div data-for="value">${field('<span id="v-unit">Số tiền giảm (đ)</span>', input('value', '', 'inputmode="numeric"'))}</div><div data-for="max" hidden>${field('Giảm tối đa (đ)', input('maxDiscount', '', 'inputmode="numeric"'), 'Để trống là không giới hạn.')}</div>
+    ${field('Đơn tối thiểu (đ)', input('minOrder', '', 'inputmode="numeric" placeholder="0"'))}${field('Số suất tối thiểu', input('minServings', '', 'inputmode="numeric" placeholder="0"'))}
+    <label class="flex items-center gap-3 font-medium cursor-pointer sm:col-span-2"><span class="gat"><input type="checkbox" name="active" checked><span></span></span>Bật mã ngay</label><button class="nut chinh sm:col-span-2">Tạo mã</button></form></section></div>`;
+after.vouchers = () => {
+  const f = $('#f-voucher'); f.elements.type.addEventListener('change', () => { const t = f.elements.type.value; $('[data-for=value]').hidden = t === 'freeship'; $('[data-for=max]').hidden = t !== 'percent'; $('#v-unit').textContent = t === 'percent' ? 'Phần trăm giảm (%)' : 'Số tiền giảm (đ)'; });
+};
+
+/* ==========================================================================
+   12. TAB CÀI ĐẶT
+   ========================================================================== */
+pages.settings = () => {
+  const s = shop.settings, f = s.finance, meta = DB.get(KEYS.meta, {}), samples = shop.orders.filter((o) => o.sample).length + shop.expenses.filter((e) => e.sample).length;
+  const box = (title, note, html) => `<section class="the p-5"><h2 class="font-bold">${title}</h2>${note ? `<p class="text-sm text-gray-600">${note}</p>` : ''}<div class="mt-4 grid sm:grid-cols-2 gap-4">${html}</div></section>`;
+  return `<section class="the p-5 mb-5 border-l-4 !border-l-cam"><div class="flex flex-wrap items-center justify-between gap-4"><div class="max-w-[70ch]"><h2 class="font-bold">Đưa thay đổi lên web cho khách thấy</h2><p class="text-sm text-gray-600 mt-0.5">Dữ liệu đang nằm trong trình duyệt này. Để khách trên điện thoại thấy giá và món mới, xuất file index.html mới rồi chép đè lên file cũ trên GitHub. Giá vốn, đơn hàng và chi phí không bị đưa ra ngoài.</p><p class="text-sm mt-1.5 font-medium">${meta.publishedAt ? `Lần xuất gần nhất: ${new Date(meta.publishedAt).toLocaleString('vi-VN')}. ` : 'Chưa xuất lần nào. '}${meta.publishedAt && meta.changedAt > meta.publishedAt ? '<span class="text-red-700">Có thay đổi mới chưa xuất.</span>' : ''}</p></div><button data-act="publish" class="nut chinh">${icon('upload', 'w-4 h-4')}Xuất trang khách mới</button></div></section>
+  <form id="f-settings" class="grid xl:grid-cols-2 gap-5 items-start" novalidate>
+    ${box('Thông tin quán', '', field('Tên thương hiệu', input('brand', s.brand, 'maxlength="40"')) + field('Slogan', input('slogan', s.slogan, 'maxlength="60"')) + field('Số điện thoại / Zalo chốt đơn', input('phone', s.phone, 'type="tel" placeholder="0912345678"')) + field('Link fanpage', input('fanpage', s.fanpage, 'type="url" placeholder="https://facebook.com/..."')) + field('Địa chỉ bếp', input('address', s.address, 'maxlength="160"'), '', 'sm:col-span-2') + field('Khu vực giao hàng', input('areas', s.areas.join(', ')), 'Cách nhau bằng dấu phẩy.', 'sm:col-span-2'))}
+    ${box('Thông tin nhận chuyển khoản', 'Dùng để tạo mã VietQR đúng số tiền ở trang khách.', `<div class="grid gap-4">${field('Ngân hàng', `<select name="bankBin" class="nhap">${options(Object.fromEntries(Object.entries(BANKS).sort((a, b) => a[1].localeCompare(b[1]))), s.bankBin)}</select>`)}${field('Số tài khoản', input('bankAccount', s.bankAccount, 'autocomplete="off"'))}${field('Tên chủ tài khoản', input('bankOwner', s.bankOwner, 'autocomplete="off" placeholder="NGUYEN VAN A"'), 'Viết hoa không dấu.')}</div><div><span class="nhan">Mã thử 1.000đ</span><div id="qr-test" class="w-44 [&_svg]:w-full [&_svg]:h-auto"></div><p class="goi-y">Quét bằng app ngân hàng, thấy đúng tên bạn là được.</p></div>`)}
+    ${box('Giờ chốt đơn và khung giờ giao', '', field('Giờ chốt ca trưa', input('lunchCutoff', s.lunchCutoff, 'type="time"')) + field('Giờ chốt ca tối', input('dinnerCutoff', s.dinnerCutoff, 'type="time"')) + field('Khung giờ ca trưa', input('lunchSlots', s.lunchSlots.join(', ')), 'Dạng 11:00 - 11:30, cách nhau bằng dấu phẩy. Để trống là không bán ca này.', 'sm:col-span-2') + field('Khung giờ ca tối', input('dinnerSlots', s.dinnerSlots.join(', ')), '', 'sm:col-span-2'))}
+    ${box('Giao hàng', '', field('Phí ship mặc định (đ)', input('shipFee', s.shipFee, 'inputmode="numeric"')) + field('Số suất tối thiểu để freeship nhóm', input('freeshipMinQty', s.freeshipMinQty, 'type="number" min="1" max="50"')))}
+    ${box('Định mức chi phí', 'Dùng cho tab Doanh thu & Lợi nhuận, khách không thấy.', field('Giá vốn mặc định (% giá bán)', input('cogsPercent', f.cogsPercent, 'type="number" min="0" max="100"'), 'Áp dụng cho món chưa nhập giá vốn.') + field('Đóng gói mỗi suất (đ)', input('packagingCost', f.packagingCost, 'inputmode="numeric"'), 'Hộp cơm, đũa, túi.') + field('Cách tính tiền ship, xăng xe', `<select name="shipCostMode" class="nhap">${options({ perOrder: 'Theo số đơn giao', ledger: 'Nhập tay trong sổ chi' }, f.shipCostMode)}</select>`) + field('Chi phí ship mỗi đơn (đ)', input('shipCostPerOrder', f.shipCostPerOrder, 'inputmode="numeric"')))}
+    <section class="the p-5"><h2 class="font-bold">Sao lưu và chuyển máy</h2><p class="text-sm text-gray-600">Dữ liệu chỉ nằm trên trình duyệt này. Xóa lịch sử duyệt web là mất, nên hãy sao lưu mỗi tuần.</p><div class="mt-4 flex flex-wrap gap-2"><button type="button" data-act="export-json" class="nut">${icon('download', 'w-4 h-4')}Xuất dữ liệu (JSON)</button><button type="button" data-act="import-json" class="nut">${icon('upload', 'w-4 h-4')}Nhập dữ liệu (JSON)</button></div>
+      <div class="mt-4 pt-4 border-t border-vien flex flex-wrap gap-2">${samples ? `<button type="button" data-act="drop-samples" class="nut">Xóa ${samples} đơn và khoản chi mẫu</button>` : ''}<button type="button" data-act="reset" class="nut text-red-700">Khởi tạo lại dữ liệu mẫu</button></div></section>
+    <div class="xl:col-span-2 sticky bottom-0 -mx-4 lg:-mx-7 px-4 lg:px-7 py-3 bg-white border-t border-vien flex justify-end"><button class="nut chinh !h-11 !px-7">Lưu cài đặt</button></div></form>`;
+};
+after.settings = () => {
+  const f = $('#f-settings').elements, draw = () => { const t = { bankBin: f.bankBin.value, bankAccount: f.bankAccount.value.replace(/\s/g, '') }; $('#qr-test').innerHTML = hasBank(t) ? qrSvg(vietQrPayload({ ...t, amount: 1000, content: 'Thu ma QR' })) : '<p class="aspect-square bg-nen rounded-[10px] grid place-items-center text-center text-sm text-gray-600 p-4">Nhập số tài khoản để xem mã</p>'; };
+  ['bankBin', 'bankAccount'].forEach((k) => f[k].addEventListener('input', draw)); draw();
+};
+
+/* ---------- Xuất trang khách: thay khối DATA trong index.html bằng dữ liệu hiện tại ---------- */
+// Viết khối dữ liệu của trang khách (nằm giữa DATA:START và DATA:END trong index.html).
+// Chỉ đưa ra những gì khách cần thấy: KHÔNG có giá vốn, chi phí, đơn hàng.
+function buildDataBlock({ settings, products, toppings, vouchers, weekly }) {
+  // Đổi dữ liệu thành mã JS dễ đọc, mã hóa dấu < để chữ trong thực đơn không làm vỡ trang
+  const js = (v) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, ' ');
+  const obj = (o, keys) => '{ ' + keys.map((k) => `${k}: ${js(o[k] ?? null)}`).join(', ') + ' }';
+  const rows = (list, keys) => list.map((o) => '  ' + obj(o, keys) + ',').join('\n');
+  const settingKeys = ['brand', 'slogan', 'phone', 'fanpage', 'address', 'areas', 'isOpen', 'lunchCutoff', 'dinnerCutoff', 'lunchSlots', 'dinnerSlots', 'shipFee', 'freeshipMinQty', 'bankBin', 'bankAccount', 'bankOwner'];
+  const hint = { phone: 'số Zalo chốt đơn, vd "0912345678"', fanpage: 'link trang Facebook, để trống nếu chưa có', areas: 'khu vực giao hàng', isOpen: 'false = tạm ngưng nhận đơn', lunchCutoff: 'giờ chốt ca trưa', dinnerCutoff: 'giờ chốt ca tối', shipFee: 'phí ship mặc định', freeshipMinQty: 'đủ số suất này thì tự freeship', bankBin: 'mã ngân hàng, xem danh sách BANKS bên dưới', bankAccount: 'số tài khoản nhận tiền', bankOwner: 'tên chủ tài khoản, viết không dấu' };
+  return `
+// THÔNG TIN QUÁN
+const SETTINGS = {
+${settingKeys.map((k) => `  ${k}: ${js(settings[k] ?? '')},${hint[k] ? ' // ' + hint[k] : ''}`).join('\n')}
+};
+
+// THỰC ĐƠN: mỗi dòng là một món, thêm/xóa/sửa thoải mái (id không được trùng nhau)
+//   category : 'suon' | 'ga' | 'chay' | 'nuoc' | 'combo'
+//   price    : giá bán      oldPrice: giá gốc gạch ngang (0 = không hiện)
+//   servings : số suất tính vào freeship (đồ uống = 0, combo 3 người = 3)
+//   badge    : 'none' | 'best' (Best Seller) | 'new' (Món mới) | 'low' (Còn ít suất)
+//   kcal     : 0 = không hiện     sold: chỉ dùng để xếp "Bán chạy nhất"
+//   available: false = hết hàng
+const PRODUCTS = [
+${rows(products, ['id', 'name', 'category', 'price', 'oldPrice', 'servings', 'kcal', 'badge', 'sold', 'available', 'desc', 'image'])}
+];
+
+// TOPPING GỌI THÊM: dòng có type 'rice' là lựa chọn "Thêm cơm" trong mục Lượng cơm
+const TOPPINGS = [
+${rows(toppings.map((t) => ({ ...t, type: t.type || 'topping' })), ['id', 'name', 'price', 'available', 'type'])}
+];
+
+// MÃ GIẢM GIÁ
+//   type: 'cash' (trừ thẳng số tiền value) | 'percent' (giảm value %) | 'freeship'
+//   minOrder: đơn tối thiểu (đ)   minServings: số suất tối thiểu   maxDiscount: mức giảm tối đa của loại % (0 = không giới hạn)
+const VOUCHERS = [
+${rows(vouchers, ['code', 'type', 'value', 'maxDiscount', 'minOrder', 'minServings', 'active', 'desc'])}
+];
+
+// THỰC ĐƠN TUẦN: 1 = Thứ 2 ... 5 = Thứ 6, ghi id các món cơm bán trong ngày
+// (đồ uống và combo bán mỗi ngày nên không cần ghi). Ngày để trống [] = nghỉ bán.
+const WEEKLY_MENU = {
+${[1, 2, 3, 4, 5].map((d) => `  ${d}: ${js(weekly[d] || [])},`).join('\n')}
+};
+`;
+}
+async function publish() {
+  // Khi mở qua web (GitHub Pages, Live Server) thì tự đọc index.html cùng thư mục; mở bằng file:// thì nhờ chọn file
+  if (location.protocol.startsWith('http')) {
+    try { const res = await fetch('index.html', { cache: 'no-store' }); if (res.ok) { writePublished(await res.text()); return; } } catch { /* chuyển sang chọn file */ }
+  }
+  openModal('Xuất trang khách mới', '<p>Chọn file <strong>index.html</strong> đang dùng. Admin sẽ thay dữ liệu bên trong bằng thực đơn, giá, mã giảm giá hiện tại rồi tải file mới về máy.</p>', '<button class="nut" data-close="modal-layer">Hủy</button><button data-act="pick-html" class="nut chinh">Chọn file index.html</button>');
+}
+function writePublished(html) {
+  const start = '/* ===== DATA:START ===== */', end = '/* ===== DATA:END ===== */', a = html.indexOf(start), b = html.indexOf(end);
+  if (a < 0 || b < a) { toast('File này không phải index.html của trang khách.', 'error'); return; }
+  // Thứ tự "Bán chạy nhất" lấy theo số suất bán thật, khi đã có đơn thật
+  const real = shop.orders.filter((o) => !o.sample && o.status === 'done'), sold = {}; real.forEach((o) => o.items.forEach((i) => { sold[i.productId] = (sold[i.productId] || 0) + i.qty; }));
+  const products = real.length >= 20 ? shop.products.map((p) => ({ ...p, sold: sold[p.id] || 0 })) : shop.products;
+  download('index.html', html.slice(0, a + start.length) + buildDataBlock({ ...shop, products }) + html.slice(b), 'text/html;charset=utf-8');
+  DB.set(KEYS.meta, { ...DB.get(KEYS.meta, {}), publishedAt: Date.now() }); closeLayer('modal-layer'); render(); toast('Đã tải index.html mới về máy, chép đè lên file cũ trên GitHub');
+}
+
+/* ---------- Sao lưu ---------- */
+const BACKUP = ['products', 'toppings', 'vouchers', 'weekly', 'settings', 'orders', 'expenses'];
+function importBackup(text) {
+  let d; try { d = JSON.parse(text); } catch { toast('File không đọc được, có thể đã hỏng.', 'error'); return; }
+  const data = d?.data; if (d?.app !== 'comhop' || !data || !['products', 'toppings', 'vouchers', 'orders', 'expenses'].every((k) => Array.isArray(data[k])) || typeof data.settings !== 'object') { toast('Đây không phải file sao lưu của trang quản trị này.', 'error'); return; }
+  const apply = () => { BACKUP.forEach((k) => { shop[k] = data[k]; save(k); }); start(); toast(`Đã nhập ${data.products.length} món và ${data.orders.length} đơn`); };
+  if (DB.get(KEYS.products)) ask('Thay toàn bộ dữ liệu hiện tại?', `File có ${data.products.length} món, ${data.orders.length} đơn, ${data.expenses.length} khoản chi. Dữ liệu đang có trên máy này sẽ bị thay hết.`, 'Thay dữ liệu', apply); else apply();
+}
+
+/* ==========================================================================
+   13. XỬ LÝ THAO TÁC
+   ========================================================================== */
+const saved = (name, msg) => { if (save(name)) { render(); toast(msg); } };
+const side = (open) => { $('#sidebar').classList.toggle('open', open); $('#side-back').hidden = !open; };
+const goto = (id) => { view.tab = id; side(false); try { history.replaceState(null, '', '#' + id); } catch { /* bỏ qua */ } render(); scrollTo(0, 0); };
+const actions = {
+  'seed-full': () => { seed(true); start(); toast('Đã tạo dữ liệu mẫu'); }, 'seed-menu': () => { seed(false); start(); toast('Đã tạo thực đơn'); },
+  'toggle-side': () => side(!$('#sidebar').classList.contains('open')), tab: (el) => goto(el.dataset.id),
+  order: (el) => orderModal(el.dataset.id), 'o-status': (el) => { view.orders.status = el.dataset.id; renderOrders(); }, 'o-today': () => { view.orders.date = ymd(); render(); }, 'o-all': () => { view.orders = { ...view.orders, date: '', slot: 'all' }; render(); },
+  'order-copy': async (el) => toast(await copyText(orderToText(shop.orders.find((o) => o.id === el.dataset.id), shop.settings.brand)) ? 'Đã copy nội dung đơn' : 'Không copy được trên trình duyệt này.'),
+  'order-del': (el) => ask(`Xóa đơn ${el.dataset.id}?`, 'Đơn sẽ biến mất khỏi danh sách và báo cáo doanh thu. Nếu khách hủy, hãy đổi trạng thái sang "Đã hủy" thay vì xóa.', 'Xóa đơn', () => { shop.orders = shop.orders.filter((o) => o.id !== el.dataset.id); closeLayer('modal-layer'); saved('orders', 'Đã xóa đơn'); }),
+  kitchen: kitchenModal, 'k-print': () => window.print(),
+  'k-cook': () => { const ids = kitchenData().list.filter((o) => o.status === 'pending').map((o) => o.id); shop.orders.forEach((o) => { if (ids.includes(o.id)) o.status = 'cooking'; }); saved('orders', `${ids.length} đơn chuyển sang Đang nấu`); kitchenModal(); },
+  'k-copy': async () => { const k = kitchenData(), t = [`BẾP: ${k.when}`, ...k.dishes.map((d) => `${d.qty} suất ${d.name}${d.them ? `, ${d.them} thêm cơm` : ''}${d.it ? `, ${d.it} ít cơm` : ''}${d.notes.length ? `\n   ${d.notes.join('\n   ')}` : ''}`), ...(k.tops.length ? ['Topping: ' + k.tops.map(([n, q]) => `${q} ${n}`).join(', ')] : [])].join('\n'); toast(await copyText(t) ? 'Đã copy danh sách nấu' : 'Không copy được trên trình duyệt này.'); },
+  'zalo-in': zaloModal, 'zalo-save': () => { if (!zaloDraft) return; const o = zaloDraft; shop.orders.unshift(o); view.orders = { status: 'all', slot: 'all', date: o.deliveryDate, q: '' }; closeLayer('modal-layer'); saved('orders', `Đã thêm đơn ${o.id}`); },
+  'f-preset': (el) => { if (el.dataset.id === 'custom') [view.fin.from, view.fin.to] = finRange(); view.fin.preset = el.dataset.id; render(); }, 'f-cost': (el) => { view.fin.cost = el.dataset.id; render(); }, csv: (el) => exportCsv(el.dataset.id), 'fin-json': exportFinJson,
+  settle: (el) => { const ids = report.orders.filter((o) => o.paymentMethod === el.dataset.id && !o.moneyReceived).map((o) => o.id); ask(`Đã nhận đủ tiền của ${ids.length} đơn?`, `${PAY_NAMES[el.dataset.id]}: các đơn đang hiện trong bộ lọc sẽ được đánh dấu đã nhận tiền.`, 'Đã nhận đủ', () => { shop.orders.forEach((o) => { if (ids.includes(o.id)) o.moneyReceived = true; }); saved('orders', `Đã đối soát ${ids.length} đơn`); }); },
+  'exp-edit': (el) => expenseModal(el.dataset.id), 'exp-del': (el) => { const e = shop.expenses.find((x) => x.id === el.dataset.id); ask('Xóa khoản chi này?', `${EXPENSE_CATS[e.category]}, ${vnd(e.amount)}, ngày ${dmy(e.date)}.`, 'Xóa khoản chi', () => { shop.expenses = shop.expenses.filter((x) => x !== e); saved('expenses', 'Đã xóa khoản chi'); }); },
+  'p-edit': (el) => productModal(el.dataset.id), 'p-del': (el) => { const p = productOf(el.dataset.id); ask(`Xóa món ${p.name}?`, 'Món sẽ mất khỏi thực đơn và lịch tuần. Đơn cũ vẫn giữ nguyên. Nếu chỉ hết hàng, hãy gạt sang "Hết hàng".', 'Xóa món', () => { shop.products = shop.products.filter((x) => x !== p); Object.keys(shop.weekly).forEach((d) => { shop.weekly[d] = shop.weekly[d].filter((id) => id !== p.id); }); save('weekly'); saved('products', `Đã xóa ${p.name}`); }); },
+  't-edit': (el) => toppingModal(el.dataset.id), 't-del': (el) => { const t = shop.toppings.find((x) => x.id === el.dataset.id); ask(`Xóa topping ${t.name}?`, 'Khách sẽ không chọn được topping này nữa.', 'Xóa topping', () => { shop.toppings = shop.toppings.filter((x) => x !== t); saved('toppings', `Đã xóa ${t.name}`); }); },
+  'v-del': (el) => ask(`Xóa mã ${el.dataset.id}?`, 'Khách sẽ không dùng được mã này nữa. Đơn đã dùng mã vẫn giữ nguyên.', 'Xóa mã', () => { shop.vouchers = shop.vouchers.filter((v) => v.code !== el.dataset.id); saved('vouchers', `Đã xóa mã ${el.dataset.id}`); }),
+  publish, 'pick-html': () => $('#file-html').click(), 'import-json': () => $('#file-json').click(),
+  'export-json': () => { download(`sao-luu-com-nha_${ymd()}.json`, JSON.stringify({ app: 'comhop', version: 1, exportedAt: new Date().toISOString(), data: Object.fromEntries(BACKUP.map((k) => [k, shop[k]])) }, null, 1), 'application/json'); toast('Đã xuất file sao lưu'); },
+  'drop-samples': () => ask('Xóa hết đơn và khoản chi mẫu?', 'Thực đơn, cài đặt và đơn thật vẫn giữ nguyên.', 'Xóa dữ liệu mẫu', () => { shop.orders = shop.orders.filter((o) => !o.sample); shop.expenses = shop.expenses.filter((e) => !e.sample); save('expenses'); saved('orders', 'Đã xóa dữ liệu mẫu'); }),
+  reset: () => ask('Khởi tạo lại dữ liệu mẫu?', 'Thực đơn, mã giảm giá và cài đặt sẽ quay về mẫu ban đầu. Đơn thật và khoản chi thật vẫn giữ.', 'Khởi tạo lại', () => { seed(true); start(); toast('Đã khởi tạo lại dữ liệu mẫu'); }),
+};
+document.addEventListener('click', (e) => { const el = e.target.closest('[data-act]'); if (el && actions[el.dataset.act]) actions[el.dataset.act](el); });
+
+const changes = {
+  status: (el) => { setStatus(el.dataset.id, el.value); if (layers.length) orderModalRefresh(el.dataset.id); }, money: (el) => { shop.orders.find((o) => o.id === el.dataset.id).moneyReceived = el.checked; save('orders'); toast(el.checked ? 'Đã đánh dấu nhận tiền' : 'Đã bỏ đánh dấu nhận tiền'); },
+  'o-date': (el) => { view.orders.date = el.value; render(); }, 'o-slot': (el) => { view.orders.slot = el.value; renderOrders(); },
+  'f-from': (el) => { view.fin.from = el.value; render(); }, 'f-to': (el) => { view.fin.to = el.value; render(); }, 'f-shift': (el) => { view.fin.shift = el.value; render(); }, 'f-pay': (el) => { view.fin.pay = el.value; render(); }, 'f-open': (el) => { view.fin.open = el.checked; render(); },
+  'm-cat': (el) => { view.menu.cat = el.value; renderMenu(); },
+  'p-on': (el) => { const p = productOf(el.dataset.id); p.available = el.checked; save('products'); renderMenu(); toast(`${p.name}: ${p.available ? 'còn hàng' : 'hết hàng'}`); },
+  't-on': (el) => { const t = shop.toppings.find((x) => x.id === el.dataset.id); t.available = el.checked; save('toppings'); toast(`${t.name}: ${t.available ? 'còn hàng' : 'hết hàng'}`); },
+  'v-on': (el) => { const v = shop.vouchers.find((x) => x.code === el.dataset.id); v.active = el.checked; save('vouchers'); toast(`Mã ${v.code}: ${v.active ? 'đã bật' : 'đã tắt'}`); },
+  week: (el) => { const d = el.dataset.day, l = new Set(shop.weekly[d] || []); if (el.checked) l.add(el.dataset.id); else l.delete(el.dataset.id); shop.weekly[d] = [...l]; save('weekly'); el.closest('table').querySelectorAll('th span')[d - 1].textContent = `${l.size} món`; toast(`${DAY_NAMES[d]}: ${el.checked ? 'thêm' : 'bỏ'} ${productOf(el.dataset.id).name}`); },
+};
+const orderModalRefresh = (id) => { const l = layers.at(-1); if (l?.el.id === 'modal-layer') orderModal(id); };
+document.addEventListener('change', (e) => { const el = e.target.closest('[data-change]'); if (el && changes[el.dataset.change]) changes[el.dataset.change](el); });
+$('#open-toggle').addEventListener('change', (e) => { shop.settings.isOpen = e.target.checked; save('settings'); renderChrome(); toast(e.target.checked ? 'Quán đang mở cửa' : 'Đã tạm ngưng nhận đơn', e.target.checked ? 'ok' : 'info'); });
+
+/* ---------- Gửi biểu mẫu ---------- */
+const slug = (s) => noAccent(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'mon';
+const optional = (v) => (String(v).trim() === '' ? null : num(v));
+const submits = {
+  'f-product': (f, e, id) => {
+    const p = { name: e.name.value.trim(), category: e.category.value, badge: e.badge.value, price: num(e.price.value), oldPrice: num(e.oldPrice.value), cost: optional(e.cost.value), servings: num(e.servings.value), desc: e.desc.value.replace(/\s+/g, ' ').trim(), image: e.image.value.trim(), kcal: num(e.kcal.value) };
+    if (!formErrors(f, { name: !p.name ? 'Nhập tên món.' : shop.products.some((x) => x.name === p.name && x.id !== id) ? 'Đã có món tên này.' : '', price: p.price ? '' : 'Nhập giá bán.', oldPrice: p.oldPrice && p.oldPrice <= p.price ? 'Giá gốc phải cao hơn giá bán.' : '', cost: p.cost !== null && p.cost > p.price ? 'Giá vốn đang cao hơn giá bán.' : '', image: p.image && !/^https?:\/\//.test(p.image) ? 'Link ảnh phải bắt đầu bằng https://' : '' })) return;
+    if (id) Object.assign(productOf(id), p); else { let nid = slug(p.name); while (productOf(nid)) nid += '-2'; shop.products.push({ id: nid, sold: 0, available: true, ...p }); }
+    closeLayer('modal-layer'); saved('products', id ? `Đã lưu ${p.name}` : `Đã thêm ${p.name}`);
+    if (!id && !catOf(p.category).daily) toast('Nhớ xếp món này vào Thực đơn tuần để khách đặt được.', 'info');
+  },
+  'f-topping': (f, e, id) => {
+    const t = { name: e.name.value.replace(/,/g, ' ').trim(), price: num(e.price.value), cost: optional(e.cost.value) }; if (!formErrors(f, { name: !t.name ? 'Nhập tên topping.' : shop.toppings.some((x) => x.name === t.name && x.id !== id) ? 'Đã có topping tên này.' : '' })) return;
+    if (id) Object.assign(shop.toppings.find((x) => x.id === id), t); else shop.toppings.push({ id: uid('tp'), available: true, ...t }); closeLayer('modal-layer'); saved('toppings', id ? `Đã lưu ${t.name}` : `Đã thêm ${t.name}`);
+  },
+  'f-voucher': (f, e) => {
+    const v = { code: e.code.value.trim().toUpperCase(), type: e.type.value, value: e.type.value === 'freeship' ? 0 : e.type.value === 'percent' ? percent(e.value.value) : num(e.value.value), maxDiscount: e.type.value === 'percent' ? num(e.maxDiscount.value) : 0, minOrder: num(e.minOrder.value), minServings: num(e.minServings.value), active: e.active.checked };
+    if (!formErrors(f, { code: !/^[A-Z0-9]{3,16}$/.test(v.code) ? 'Dùng 3 đến 16 chữ không dấu hoặc số.' : shop.vouchers.some((x) => x.code === v.code) ? 'Mã này đã có.' : '', value: v.type !== 'freeship' && !v.value ? 'Nhập mức giảm.' : '' })) return;
+    v.desc = voucherText(v) + (v.minOrder ? ` cho đơn từ ${vnd(v.minOrder)}` : v.minServings ? ` từ ${v.minServings} suất` : ''); shop.vouchers.push(v); saved('vouchers', `Đã tạo mã ${v.code}`);
+  },
+  'f-exp': (f, e, id) => {
+    const x = { date: e.date.value, category: e.category.value, amount: num(e.amount.value), note: e.note.value.trim() }; if (!formErrors(f, { date: x.date ? '' : 'Chọn ngày.', amount: x.amount ? '' : 'Nhập số tiền.' })) return;
+    if (id) { const old = shop.expenses.find((y) => y.id === id); Object.assign(old, x); delete old.sample; } else shop.expenses.push({ id: uid('chi'), ...x }); closeLayer('modal-layer'); saved('expenses', id ? 'Đã lưu khoản chi' : `Đã ghi ${vnd(x.amount)}`);
+  },
+  'f-settings': (f, e) => {
+    const list = (v) => v.split(',').map((x) => x.trim()).filter(Boolean), slots = (v) => list(v).map((x) => x.replace(/\s*-\s*/, ' - ')), okSlots = (v) => slots(v).every((x) => /^\d{2}:\d{2} - \d{2}:\d{2}$/.test(x)), phone = e.phone.value.replace(/[\s.]/g, '');
+    const acc = e.bankAccount.value.replace(/\s/g, '');
+    if (!formErrors(f, { brand: e.brand.value.trim() ? '' : 'Nhập tên quán.', phone: !phone || /^0\d{9}$/.test(phone) ? '' : 'Số điện thoại gồm 10 số, bắt đầu bằng 0.', bankAccount: !acc || /^[0-9A-Za-z]{4,19}$/.test(acc) ? '' : 'Số tài khoản chỉ gồm số và chữ không dấu.', lunchCutoff: e.lunchCutoff.value ? '' : 'Chọn giờ.', dinnerCutoff: e.dinnerCutoff.value ? '' : 'Chọn giờ.', lunchSlots: okSlots(e.lunchSlots.value) ? '' : 'Viết đúng dạng 11:00 - 11:30.', dinnerSlots: okSlots(e.dinnerSlots.value) ? '' : 'Viết đúng dạng 18:00 - 18:30.' })) return;
+    shop.settings = { ...shop.settings, brand: e.brand.value.trim(), slogan: e.slogan.value.trim(), phone, fanpage: e.fanpage.value.trim(), address: e.address.value.trim(), areas: list(e.areas.value), bankBin: e.bankBin.value, bankAccount: acc, bankOwner: e.bankOwner.value.trim().toUpperCase(), lunchCutoff: e.lunchCutoff.value, dinnerCutoff: e.dinnerCutoff.value, lunchSlots: slots(e.lunchSlots.value), dinnerSlots: slots(e.dinnerSlots.value), shipFee: num(e.shipFee.value), freeshipMinQty: Math.max(1, num(e.freeshipMinQty.value)),
+      finance: { cogsPercent: percent(e.cogsPercent.value), packagingCost: num(e.packagingCost.value), shipCostMode: e.shipCostMode.value, shipCostPerOrder: num(e.shipCostPerOrder.value) } };
+    saved('settings', 'Đã lưu cài đặt');
+  },
+};
+document.addEventListener('submit', (ev) => { const fn = submits[ev.target.id]; if (fn) { ev.preventDefault(); fn(ev.target, ev.target.elements, ev.target.dataset.id); } });
+const onFile = (sel, fn) => $(sel).addEventListener('change', async (e) => { const file = e.target.files[0]; e.target.value = ''; if (file) fn(await file.text()); });
+onFile('#file-json', importBackup); onFile('#file-html', writePublished);
+document.addEventListener('error', (e) => { if (e.target.tagName === 'IMG' && e.target.src !== NO_IMAGE) e.target.src = NO_IMAGE; }, true);
+
+// Khách đặt hàng ở tab khác: cập nhật ngay và báo có đơn mới
+window.addEventListener('storage', (e) => {
+  if (e.key && !e.key.startsWith('comhop_')) return;
+  if (!shop.orders || !Array.isArray(DB.get(KEYS.products))) { start(); return; }
+  const before = shop.orders.length; load();
+  const typing = layers.length || document.activeElement?.closest('#f-settings, #f-voucher, #o-search, #m-search');   // đang gõ dở thì chỉ cập nhật số đơn chờ
+  if (typing) renderChrome(); else render();
+  if (e.key === KEYS.orders && shop.orders.length > before) toast(`Có đơn mới: ${shop.orders[0].customer.name}, ${vnd(shop.orders[0].total)}`, 'info');
+});
+
+/* ==========================================================================
+   14. KHỞI ĐỘNG
+   ========================================================================== */
+hydrateIcons();
+if (TABS.some((t) => '#' + t.id === location.hash)) view.tab = location.hash.slice(1);
+start();
+</script>
+</body>
+</html>
